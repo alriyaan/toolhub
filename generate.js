@@ -243,12 +243,14 @@ function toolPage(t) {
     `${t.d}. Use the free ${t.n} online on ToolHub — no sign-up, no install, works on phone and PC.`,
     t.slug + '.html',
     `<script type="application/ld+json">${ld}</script>\n` + cdn) + `
-<main class="wrap">
+<main class="wrap tool-page">
+<div class="tool-stage">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>›</span>
 <a href="${c.slug}.html">${esc(c.name)}</a> <span>›</span> <b>${esc(t.n)}</b></nav>
 <div class="cat-hero"><span class="cat-ic" style="background:${c.color}">${iconSvg(t.icon, '#fff', 34)}</span>
 <div><h1>${esc(t.n)}</h1><p>${esc(t.d)} · ${esc(c.name)}</p></div></div>
 <section class="tool-panel" id="toolPanel">${init}</section>
+</div>
 ${adBox}
 ${about.html}
 <div class="sec-head"><h2>More ${esc(c.name)}</h2><p>Related free tools you may also need.</p></div>
