@@ -35,18 +35,18 @@ function copyBtn(id){return '<button class="btn ghost" id="'+id+'">Copy result</
 function wireCopy(btnId,get){var b=$(btnId);if(b)b.onclick=function(){copyText(get(),"Copied");};}
 function checksHtml(items){return '<div class="opt-checks">'+items.map(function(c){return '<label><input type="checkbox" id="'+c[0]+'"'+(c[2]?" checked":"")+"> "+esc(c[1])+"</label>";}).join("")+"</div>";}
 function chk(id){var e=$(id);return !!(e&&e.checked);}
-function txtTool(p,opt){panel(p,'<label>'+esc(opt.label||"Your text")+'</label><textarea id="ttIn" placeholder="'+esc(opt.ph||"Type or paste here…")+'">'+esc(opt.sample||"")+'</textarea>'+(opt.extra||"")+'<div class="btn-row"><button class="btn" id="ttGo">'+esc(opt.btn||"Run")+'</button>'+copyBtn("ttCopy")+'<button class="btn ghost" id="ttDl">Download .txt</button><button class="btn ghost" id="ttClear">Clear</button></div><label>Result</label><textarea id="ttOut" readonly placeholder="Your result will appear here"></textarea>'+(opt.note?'<p class="tool-note">'+esc(opt.note)+"</p>":""));
+function txtTool(p,opt){panel(p,'<div class="tool-split"><div class="split-main"><label>'+esc(opt.label||"Your text")+'</label><textarea id="ttIn" placeholder="'+esc(opt.ph||"Type or paste here…")+'">'+esc(opt.sample||"")+'</textarea>'+(opt.extra||"")+'<div class="btn-row"><button class="btn" id="ttGo">'+esc(opt.btn||"Run")+'</button>'+copyBtn("ttCopy")+'<button class="btn ghost" id="ttDl">Download .txt</button><button class="btn ghost" id="ttClear">Clear</button></div></div><div class="split-side"><label>Result</label><textarea id="ttOut" readonly placeholder="Your result will appear here"></textarea>'+(opt.note?'<p class="tool-note">'+esc(opt.note)+"</p>":"")+'</div></div>');
  $("ttGo").onclick=function(){try{var r=opt.fn($("ttIn").value);if(r&&r.then){r.then(function(v){$("ttOut").value=v;});}else $("ttOut").value=r;}catch(err){showToast(err.message||"Error");}};
  wireCopy("ttCopy",function(){return $("ttOut").value;});
  $("ttDl").onclick=function(){dlBlob(new Blob([$("ttOut").value],{type:"text/plain"}),(opt.file||"toolhub-result")+".txt");};
  $("ttClear").onclick=function(){$("ttIn").value="";$("ttOut").value="";};
  if(opt.auto)$("ttGo").click();}
-function calcTool(p,fields,btn,fn,note){var h='<div class="controls">';fields.forEach(function(f){
+function calcTool(p,fields,btn,fn,note){var h='<div class="tool-split"><div class="split-main"><div class="controls">';fields.forEach(function(f){
  if(f[2]==="check"){h+='<div><label style="display:inline-flex;align-items:center;gap:8px;margin-top:26px;cursor:pointer"><input type="checkbox" id="cf_'+f[0]+'" style="width:auto"'+(f[3]?" checked":"")+"> "+esc(f[1])+"</label></div>";return;}
  h+='<div><label for="cf_'+f[0]+'">'+esc(f[1])+'</label>';
  if(f[2]==="select"){h+='<select id="cf_'+f[0]+'">'+f[4].map(function(o){return '<option value="'+esc(o[0])+'"'+(String(o[0])===String(f[3])?" selected":"")+">"+esc(o[1])+"</option>";}).join("")+"</select>";}
  else h+='<input type="'+f[2]+'" id="cf_'+f[0]+'" value="'+esc(f[3])+'"'+(f[4]?" "+f[4]:"")+">";
- h+="</div>";});h+='</div><div class="btn-row"><button class="btn" id="cfGo">'+esc(btn)+"</button>"+copyBtn("cfCopy")+"</div>"+resultHtml("cfRes")+(note?'<p class="tool-note">'+esc(note)+"</p>":"");
+ h+="</div>";});h+='</div></div><div class="split-side"><div class="btn-row" style="margin-top:0"><button class="btn" id="cfGo">'+esc(btn)+"</button>"+copyBtn("cfCopy")+"</div>"+resultHtml("cfRes")+(note?'<p class="tool-note">'+esc(note)+"</p>":"")+"</div></div>";
  panel(p,h);
  function run(){var v={};fields.forEach(function(f){var el=$("cf_"+f[0]);v[f[0]]=f[2]==="number"?parseFloat(el.value):f[2]==="check"?el.checked:el.value;});try{showRes("cfRes",fn(v));}catch(err){showToast(err.message);}}
  $("cfGo").onclick=run;
@@ -79,7 +79,7 @@ H("Image Cropper",function(p){imgTool(p,{btn:"Crop & Download",out:"cropped.png"
  if(pos==="top")y=0;if(pos==="bottom")y=img.naturalHeight-h;if(pos==="left")x=0;if(pos==="right")x=img.naturalWidth-w;
  var cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(img,x,y,w,h,0,0,w,h);return cv;}});});
 H("Image Upscaler",function(p){imgTool(p,{btn:"Upscale & Download",out:"upscaled.png",note:"Basic browser upscale with canvas smoothing. AI upscaling will run on the server.",extra:'<div class="controls"><div><label>Scale</label><select id="upScale"><option value="1.5">1.5x</option><option value="2" selected>2x</option><option value="3">3x</option><option value="4">4x</option></select></div></div>',fn:function(img){var s=parseFloat($("upScale").value);return drawImg(img,Math.round(img.naturalWidth*s),Math.round(img.naturalHeight*s));}});});
-H("Watermark Image",function(p){imgTool(p,{btn:"Add watermark & Download",out:"watermarked.png",extra:'<div class="controls"><div><label>Watermark text</label><input type="text" id="wm" value="ToolHub"></div><div><label>Position</label><select id="wmPos"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tl">Top left</option><option value="center">Center</option><option value="tile">Tiled across image</option></select></div><div><label>Text size % of width</label><input type="number" id="wmSize" value="5" min="2" max="20"></div><div><label>Opacity %</label><input type="number" id="wmOp" value="85" min="10" max="100"></div><div><label>Text color</label><input type="color" id="wmColor" value="#ffffff" style="height:44px;width:100%"></div></div>',fn:function(img){var cv=drawImg(img),c=cv.getContext("2d"),t=$("wm").value||"ToolHub",size=Math.max(14,cv.width*(+$("wmSize").value||5)/100);
+H("Watermark Image",function(p){imgTool(p,{btn:"Add watermark & Download",out:"watermarked.png",extra:'<div class="controls"><div><label>Watermark text</label><input type="text" id="wm" value="Your text"></div><div><label>Position</label><select id="wmPos"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tl">Top left</option><option value="center">Center</option><option value="tile">Tiled across image</option></select></div><div><label>Text size % of width</label><input type="number" id="wmSize" value="5" min="2" max="20"></div><div><label>Opacity %</label><input type="number" id="wmOp" value="85" min="10" max="100"></div><div><label>Text color</label><input type="color" id="wmColor" value="#ffffff" style="height:44px;width:100%"></div></div>',fn:function(img){var cv=drawImg(img),c=cv.getContext("2d"),t=$("wm").value||"ToolHub",size=Math.max(14,cv.width*(+$("wmSize").value||5)/100);
  c.font="bold "+size+"px sans-serif";c.globalAlpha=Math.min(100,Math.max(10,+$("wmOp").value||85))/100;c.fillStyle=$("wmColor").value;c.strokeStyle="rgba(0,0,0,.5)";c.lineWidth=Math.max(1,size/14);
  var tw=c.measureText(t).width,pos=$("wmPos").value,pad=size*.6;
  function stamp(x,y){c.strokeText(t,x,y);c.fillText(t,x,y);}
@@ -125,7 +125,7 @@ H("Split PDF",function(p){fileTool(p,{label:"Choose a PDF",accept:"application/p
 H("Compress PDF",function(p){fileTool(p,{label:"Choose a PDF",accept:"application/pdf",btn:"Compress & Download",note:"The PDF is re-saved in your browser with object streams. Stronger compression will run on the server.",extra:'<div class="controls"><div><label>Output file name</label><input type="text" id="cpName" value="compressed"></div></div>'+checksHtml([["cpMeta","Remove document metadata (title/author)",0]]),fn:function(files,out){var orig=files[0].size;return pdfBytes(files[0]).then(function(b){return PDFLib.PDFDocument.load(b);}).then(function(doc){if(chk("cpMeta")){doc.setTitle("");doc.setAuthor("");doc.setSubject("");doc.setKeywords([]);}return doc.save({useObjectStreams:true});}).then(function(b){dlBlob(new Blob([b],{type:"application/pdf"}),($("cpName").value.trim()||"compressed")+".pdf");var pct=orig?Math.round((1-b.length/orig)*100):0;out.innerHTML='<div class="result-box show"><div class="big">'+fmt(orig/1024)+" KB → "+fmt(b.length/1024)+" KB</div><p>"+(pct>0?pct+"% smaller":"Already optimized — size is about the same")+"</p></div>";});}});});
 H("Rotate PDF",function(p){fileTool(p,{label:"Choose a PDF",accept:"application/pdf",btn:"Rotate & Download",extra:'<div class="controls"><div><label>Angle</label><select id="pa"><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">90° counter-clockwise</option></select></div><div><label>Pages (blank = all, e.g. 1,3-5)</label><input type="text" id="paPages" placeholder="All pages"></div><div><label>Output file name</label><input type="text" id="paName" value="rotated"></div></div>',fn:function(files){return pdfBytes(files[0]).then(function(b){return PDFLib.PDFDocument.load(b);}).then(function(doc){var idx=pageSpec($("paPages").value,doc.getPageCount())||doc.getPageIndices();idx.forEach(function(i){var pg=doc.getPages()[i];pg.setRotation(PDFLib.degrees((pg.getRotation().angle+ +$("pa").value)%360));});return savePdf(doc,($("paName").value.trim()||"rotated")+".pdf");});}});});
 H("PDF Page Remover",function(p){fileTool(p,{label:"Choose a PDF",accept:"application/pdf",btn:"Remove pages & Download",extra:'<div class="controls"><div><label>Pages to remove (e.g. 2,5 or 3-6)</label><input type="text" id="pr" value="1"></div><div><label>Output file name</label><input type="text" id="prName" value="pages-removed"></div></div>',fn:function(files,out){return pdfBytes(files[0]).then(function(b){return PDFLib.PDFDocument.load(b);}).then(function(doc){var total=doc.getPageCount(),kill=(pageSpec($("pr").value,total)||[]).sort(function(a,b){return b-a;});if(kill.length>=total)throw new Error("You cannot remove every page. Total pages: "+total);kill.forEach(function(i){doc.removePage(i);});out.innerHTML='<div class="result-box show"><p>Removed '+kill.length+" page(s). Remaining: "+doc.getPageCount()+"</p></div>";return savePdf(doc,($("prName").value.trim()||"pages-removed")+".pdf");});}});});
-H("PDF Editor",function(p){fileTool(p,{label:"Choose a PDF — text will be added on top",accept:"application/pdf",btn:"Add text & Download",extra:'<div class="controls"><div><label>Text</label><input type="text" id="peT" value="Edited with ToolHub"></div><div><label>Page number</label><input type="number" id="pePage" value="1" min="1"></div><div><label>Position</label><select id="pePos"><option value="bl">Bottom left</option><option value="br">Bottom right</option><option value="tl">Top left</option><option value="tr">Top right</option><option value="center">Center</option><option value="custom">Custom X / Y</option></select></div><div><label>X position</label><input type="number" id="peX" value="50"></div><div><label>Y position (from bottom)</label><input type="number" id="peY" value="50"></div><div><label>Font size</label><input type="number" id="peSize" value="18" min="8" max="72"></div><div><label>Text color</label><input type="color" id="peColor" value="#0b7a6e" style="height:44px;width:100%"></div><div><label>Output file name</label><input type="text" id="peName" value="edited"></div></div>'+checksHtml([["peAll","Add on every page",0],["peBold","Bold text",1]]),note:"Basic editor: new text is added on top of the page. Full text editing will run on the server.",fn:function(files){return pdfBytes(files[0]).then(function(b){return PDFLib.PDFDocument.load(b);}).then(function(doc){return doc.embedFont(chk("peBold")?PDFLib.StandardFonts.HelveticaBold:PDFLib.StandardFonts.Helvetica).then(function(font){var rgb=hexToRgb($("peColor").value),size=+$("peSize").value||18,text=$("peT").value||"ToolHub",tw=font.widthOfTextAtSize(text,size);
+H("PDF Editor",function(p){fileTool(p,{label:"Choose a PDF — text will be added on top",accept:"application/pdf",btn:"Add text & Download",extra:'<div class="controls"><div><label>Text</label><input type="text" id="peT" value="Your text here"></div><div><label>Page number</label><input type="number" id="pePage" value="1" min="1"></div><div><label>Position</label><select id="pePos"><option value="bl">Bottom left</option><option value="br">Bottom right</option><option value="tl">Top left</option><option value="tr">Top right</option><option value="center">Center</option><option value="custom">Custom X / Y</option></select></div><div><label>X position</label><input type="number" id="peX" value="50"></div><div><label>Y position (from bottom)</label><input type="number" id="peY" value="50"></div><div><label>Font size</label><input type="number" id="peSize" value="18" min="8" max="72"></div><div><label>Text color</label><input type="color" id="peColor" value="#0b7a6e" style="height:44px;width:100%"></div><div><label>Output file name</label><input type="text" id="peName" value="edited"></div></div>'+checksHtml([["peAll","Add on every page",0],["peBold","Bold text",1]]),note:"Basic editor: new text is added on top of the page. Full text editing will run on the server.",fn:function(files){return pdfBytes(files[0]).then(function(b){return PDFLib.PDFDocument.load(b);}).then(function(doc){return doc.embedFont(chk("peBold")?PDFLib.StandardFonts.HelveticaBold:PDFLib.StandardFonts.Helvetica).then(function(font){var rgb=hexToRgb($("peColor").value),size=+$("peSize").value||18,text=$("peT").value||"ToolHub",tw=font.widthOfTextAtSize(text,size);
  var pages=chk("peAll")?doc.getPages():[doc.getPages()[Math.min(doc.getPageCount(),Math.max(1,+$("pePage").value||1))-1]];
  pages.forEach(function(pg){var w=pg.getWidth(),h=pg.getHeight(),pos=$("pePos").value,x=50,y=50;
  if(pos==="br"){x=w-tw-50;y=50;}else if(pos==="tl"){x=50;y=h-size-40;}else if(pos==="tr"){x=w-tw-50;y=h-size-40;}
@@ -160,11 +160,11 @@ H("PDF to JPG",function(p){fileTool(p,{label:"Choose a PDF",accept:"application/
 H("PDF Reader",function(p){fileTool(p,{label:"Choose a PDF",accept:"application/pdf",btn:"Open PDF",extra:'<div class="controls"><div><label>Viewer height</label><select id="prH"><option value="50vh">Half screen</option><option value="70vh" selected>70% of screen</option><option value="90vh">Full screen</option></select></div><div><label>Start at page</label><input type="number" id="prPage" value="1" min="1"></div></div>',fn:function(files,out){out.innerHTML='<iframe title="PDF reader" style="width:100%;height:'+$("prH").value+';border:1.5px solid var(--line);border-radius:12px" src="'+URL.createObjectURL(files[0])+"#page="+Math.max(1,+$("prPage").value||1)+'"></iframe>';return Promise.resolve();}});});
 /* ===== TEXT ===== */
 function wordStats(t){var words=t.trim()?t.trim().split(/\s+/).length:0;return{words:words,chars:t.length,noSpace:t.replace(/\s/g,"").length,sentences:(t.match(/[.!?]+/g)||[]).length,lines:t?t.split("\n").length:0,paras:t.trim()?t.trim().split(/\n\s*\n/).length:0};}
-H("Word Counter",function(p){txtTool(p,{btn:"Count",sample:"ToolHub tools work right in your browser, free and fast.",extra:'<div class="controls"><div><label>Reading speed (words/min)</label><input type="number" id="wcWpm" value="200" min="50" max="600"></div><div><label>Speaking speed (words/min)</label><input type="number" id="wcSpm" value="130" min="50" max="400"></div></div>'+checksHtml([["wcTop","Show most used words",1],["wcLive","Count live while typing",1]]),fn:function(t){var s=wordStats(t),out="Words: "+s.words+"\nCharacters: "+s.chars+"\nCharacters (no spaces): "+s.noSpace+"\nSentences: "+s.sentences+"\nParagraphs: "+s.paras+"\nLines: "+s.lines+"\nReading time: "+Math.max(1,Math.round(s.words/(+$("wcWpm").value||200)*60))+" seconds\nSpeaking time: "+Math.max(1,Math.round(s.words/(+$("wcSpm").value||130)*60))+" seconds";
+H("Word Counter",function(p){txtTool(p,{btn:"Count",sample:"Type or paste your text here and count the words.",extra:'<div class="controls"><div><label>Reading speed (words/min)</label><input type="number" id="wcWpm" value="200" min="50" max="600"></div><div><label>Speaking speed (words/min)</label><input type="number" id="wcSpm" value="130" min="50" max="400"></div></div>'+checksHtml([["wcTop","Show most used words",1],["wcLive","Count live while typing",1]]),fn:function(t){var s=wordStats(t),out="Words: "+s.words+"\nCharacters: "+s.chars+"\nCharacters (no spaces): "+s.noSpace+"\nSentences: "+s.sentences+"\nParagraphs: "+s.paras+"\nLines: "+s.lines+"\nReading time: "+Math.max(1,Math.round(s.words/(+$("wcWpm").value||200)*60))+" seconds\nSpeaking time: "+Math.max(1,Math.round(s.words/(+$("wcSpm").value||130)*60))+" seconds";
  if(chk("wcTop")){var count={};(t.toLowerCase().match(/[a-z0-9']+/g)||[]).forEach(function(w){count[w]=(count[w]||0)+1;});var top=Object.keys(count).sort(function(a,b){return count[b]-count[a];}).slice(0,8);if(top.length)out+="\n\nMost used words: "+top.map(function(w){return w+" ("+count[w]+")";}).join(", ");}
  return out;}});
  $("ttIn").addEventListener("input",function(){if(chk("wcLive"))$("ttGo").click();});});
-H("Character Counter",function(p){txtTool(p,{btn:"Count characters",sample:"Hello ToolHub! 123",extra:'<div class="controls"><div><label>Character limit (0 = none)</label><input type="number" id="ccLimit" value="280" min="0"></div></div>',fn:function(t){var limit=+$("ccLimit").value||0;return "Characters: "+t.length+"\nNo spaces: "+t.replace(/\s/g,"").length+"\nLetters: "+(t.match(/[a-zA-Z]/g)||[]).length+"\nUppercase: "+(t.match(/[A-Z]/g)||[]).length+"\nLowercase: "+(t.match(/[a-z]/g)||[]).length+"\nDigits: "+(t.match(/\d/g)||[]).length+"\nSpaces: "+(t.match(/ /g)||[]).length+"\nSpecial characters: "+(t.match(/[^a-zA-Z0-9\s]/g)||[]).length+(limit?"\n\nLimit: "+limit+" — "+(t.length<=limit?(limit-t.length)+" characters left ✅":(t.length-limit)+" characters over ❌"):"");}});});
+H("Character Counter",function(p){txtTool(p,{btn:"Count characters",sample:"Hello world! 123",extra:'<div class="controls"><div><label>Character limit (0 = none)</label><input type="number" id="ccLimit" value="280" min="0"></div></div>',fn:function(t){var limit=+$("ccLimit").value||0;return "Characters: "+t.length+"\nNo spaces: "+t.replace(/\s/g,"").length+"\nLetters: "+(t.match(/[a-zA-Z]/g)||[]).length+"\nUppercase: "+(t.match(/[A-Z]/g)||[]).length+"\nLowercase: "+(t.match(/[a-z]/g)||[]).length+"\nDigits: "+(t.match(/\d/g)||[]).length+"\nSpaces: "+(t.match(/ /g)||[]).length+"\nSpecial characters: "+(t.match(/[^a-zA-Z0-9\s]/g)||[]).length+(limit?"\n\nLimit: "+limit+" — "+(t.length<=limit?(limit-t.length)+" characters left ✅":(t.length-limit)+" characters over ❌"):"");}});});
 H("Case Converter",function(p){txtTool(p,{btn:"Convert",extra:'<label>Case</label><select id="cc"><option value="upper">UPPERCASE</option><option value="lower">lowercase</option><option value="title">Title Case</option><option value="sentence">Sentence case</option><option value="camel">camelCase</option><option value="pascal">PascalCase</option><option value="snake">snake_case</option><option value="kebab">kebab-case</option><option value="constant">CONSTANT_CASE</option><option value="alt">aLtErNaTiNg CaSe</option><option value="inverse">iNVERSE cASE</option></select>',sample:"hello world from toolhub",fn:function(t){var k=$("cc").value;
  if(k==="upper")return t.toUpperCase();if(k==="lower")return t.toLowerCase();
  if(k==="title")return t.toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase();});
@@ -224,7 +224,7 @@ H("Story Generator",function(p){txtTool(p,{label:"Story idea / hero name",btn:"G
  if($("stLen").value==="long")parts.push("",mid+" Every step taught a new lesson, and every friend met on the way made the road lighter.");
  parts.push("",end,"","The End.");
  return parts.join("\n");}});});
-H("Fancy Text Generator",function(p){txtTool(p,{btn:"Make fancy",sample:"ToolHub",extra:checksHtml([["ftAll","Show all styles",1]]),fn:function(t){function map(base){return t.split("").map(function(c){var code=c.charCodeAt(0);if(code>=65&&code<=90)return String.fromCodePoint(base+code-65);if(code>=97&&code<=122)return String.fromCodePoint(base+26+code-97);if(code>=48&&code<=57&&base===0x1D400)return String.fromCodePoint(0x1D7CE+code-48);return c;}).join("");}
+H("Fancy Text Generator",function(p){txtTool(p,{btn:"Make fancy",sample:"Your text",extra:checksHtml([["ftAll","Show all styles",1]]),fn:function(t){function map(base){return t.split("").map(function(c){var code=c.charCodeAt(0);if(code>=65&&code<=90)return String.fromCodePoint(base+code-65);if(code>=97&&code<=122)return String.fromCodePoint(base+26+code-97);if(code>=48&&code<=57&&base===0x1D400)return String.fromCodePoint(0x1D7CE+code-48);return c;}).join("");}
  var styles=["Bold: "+map(0x1D400),"Italic: "+map(0x1D434),"Bold Italic: "+map(0x1D468),"Script: "+map(0x1D49C),"Fraktur: "+map(0x1D504),"Double-struck: "+map(0x1D538),"Monospace: "+map(0x1D670),
  "Circled: "+t.split("").map(function(c){var code=c.toLowerCase().charCodeAt(0);return code>=97&&code<=122?String.fromCodePoint(0x24D0+code-97):c;}).join(""),
  "Squared: "+t.split("").map(function(c){var code=c.toUpperCase().charCodeAt(0);return code>=65&&code<=90?String.fromCodePoint(0x1F130+code-65):c;}).join(""),
@@ -235,7 +235,7 @@ H("ASCII Art Generator",function(p){txtTool(p,{label:"Short word (max 12 letters
  word.split("").forEach(function(c){for(var i=0;i<5;i++)rows[i]+=(FONT[c]||FONT[" "])[i]+"  ";});
  return rows.join("\n").split("#").join($("aaChar").value);}});});
 /* ===== DEVELOPER ===== */
-H("JSON Formatter",function(p){txtTool(p,{label:"Paste JSON",btn:"Format JSON",sample:'{"name":"ToolHub","tools":150,"free":true}',extra:'<div class="controls"><div><label>Indent</label><select id="jfIndent"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option><option value="0">Minify (one line)</option></select></div></div>'+checksHtml([["jfSort","Sort keys A-Z",0]]),fn:function(t){var obj=JSON.parse(t);
+H("JSON Formatter",function(p){txtTool(p,{label:"Paste JSON",btn:"Format JSON",sample:'{"name":"Ali","age":25,"city":"Lahore"}',extra:'<div class="controls"><div><label>Indent</label><select id="jfIndent"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option><option value="0">Minify (one line)</option></select></div></div>'+checksHtml([["jfSort","Sort keys A-Z",0]]),fn:function(t){var obj=JSON.parse(t);
  if(chk("jfSort")){var sort=function(o){if(Array.isArray(o))return o.map(sort);if(o&&typeof o==="object"){var r={};Object.keys(o).sort().forEach(function(k){r[k]=sort(o[k]);});return r;}return o;};obj=sort(obj);}
  var ind=$("jfIndent").value;return JSON.stringify(obj,null,ind==="tab"?"\t":+ind)+"\n\n[Valid JSON ✅]";}});});
 H("Base64 Encoder / Decoder",function(p){txtTool(p,{btn:"Convert",extra:'<div class="controls"><div><label>Mode</label><select id="b6m"><option value="enc">Encode text → Base64</option><option value="dec">Decode Base64 → text</option></select></div></div>'+checksHtml([["b6Url","URL-safe Base64",0]]),sample:"Hello ToolHub",fn:function(t){if($("b6m").value==="enc"){var out=btoa(unescape(encodeURIComponent(t)));return chk("b6Url")?out.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""):out;}
@@ -243,7 +243,7 @@ H("Base64 Encoder / Decoder",function(p){txtTool(p,{btn:"Convert",extra:'<div cl
 H("URL Encoder",function(p){txtTool(p,{btn:"Convert",extra:'<div class="controls"><div><label>Mode</label><select id="uem"><option value="enc">Encode</option><option value="dec">Decode</option></select></div><div><label>Scope</label><select id="ueScope"><option value="component">Whole text / parameter</option><option value="full">Full URL (keep : / ? & =)</option></select></div></div>',sample:"https://example.com/search?q=free tools & more",fn:function(t){var full=$("ueScope").value==="full";
  if($("uem").value==="enc")return full?encodeURI(t):encodeURIComponent(t);
  return full?decodeURI(t.trim()):decodeURIComponent(t.trim());}});});
-H("HTML Editor",function(p){panel(p,'<label>Write HTML — live preview below</label><textarea id="heIn"><h1 style="color:#0b7a6e">Hello ToolHub!</h1><p>This is a live preview.</p><button>Click me</button></textarea><div class="controls"><div><label>Preview height</label><select id="heH"><option value="200px">Small</option><option value="300px" selected>Medium</option><option value="480px">Large</option></select></div><div><label>Preview width</label><select id="heW"><option value="100%">Full width</option><option value="390px">Mobile (390px)</option><option value="768px">Tablet (768px)</option></select></div></div><div class="btn-row"><button class="btn ghost" id="heDl">Download .html</button><button class="btn ghost" id="heCopy">Copy HTML</button></div><label>Preview</label><iframe id="hePrev" title="HTML preview" style="width:100%;height:300px;border:1.5px solid var(--line);border-radius:12px;background:#fff"></iframe>');
+H("HTML Editor",function(p){panel(p,'<div class="tool-split"><div class="split-main"><label>Write HTML — live preview beside it</label><textarea id="heIn"><h1 style="color:#0b7a6e">Hello world!</h1><p>This is a live preview.</p><button>Click me</button></textarea><div class="controls"><div><label>Preview height</label><select id="heH"><option value="200px">Small</option><option value="300px" selected>Medium</option><option value="480px">Large</option></select></div><div><label>Preview width</label><select id="heW"><option value="100%">Full width</option><option value="390px">Mobile (390px)</option><option value="768px">Tablet (768px)</option></select></div></div><div class="btn-row"><button class="btn ghost" id="heDl">Download .html</button><button class="btn ghost" id="heCopy">Copy HTML</button></div></div><div class="split-side"><label>Preview</label><iframe id="hePrev" title="HTML preview" style="width:100%;height:300px;border:1.5px solid var(--line);border-radius:12px;background:#fff"></iframe></div></div>');
  function upd(){$("hePrev").srcdoc=$("heIn").value;$("hePrev").style.height=$("heH").value;$("hePrev").style.width=$("heW").value;}
  $("heIn").addEventListener("input",upd);$("heH").onchange=upd;$("heW").onchange=upd;upd();
  $("heDl").onclick=function(){dlBlob(new Blob([$("heIn").value],{type:"text/html"}),"page.html");};
@@ -263,7 +263,7 @@ H("UUID Generator",function(p){txtTool(p,{label:"How many UUIDs (1-100)",btn:"Ge
  for(var i=0;i<n;i++){var u=crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16);});
  if(f==="nohyphen")u=u.replace(/-/g,"");if(f==="upper")u=u.toUpperCase();if(f==="braces")u="{"+u+"}";out.push(u);}
  return out.join("\n");}});});
-H("Hash Generator",function(p){txtTool(p,{btn:"Generate hashes",sample:"ToolHub",note:"Hashes are generated with your browser's crypto. Nothing is sent anywhere.",extra:checksHtml([["hgUpper","UPPERCASE hex",0]]),fn:function(t){var enc=new TextEncoder().encode(t);function hex(buf){var s=Array.prototype.map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,"0");}).join("");return chk("hgUpper")?s.toUpperCase():s;}
+H("Hash Generator",function(p){txtTool(p,{btn:"Generate hashes",sample:"Your text",note:"Hashes are generated with your browser's crypto. Nothing is sent anywhere.",extra:checksHtml([["hgUpper","UPPERCASE hex",0]]),fn:function(t){var enc=new TextEncoder().encode(t);function hex(buf){var s=Array.prototype.map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,"0");}).join("");return chk("hgUpper")?s.toUpperCase():s;}
  return Promise.all(["SHA-1","SHA-256","SHA-384","SHA-512"].map(function(a){return crypto.subtle.digest(a,enc).then(function(b){return a+": "+hex(b);});})).then(function(r){return r.join("\n");});}});});
 H("Cron Generator",function(p){calcTool(p,[["preset","Preset","select","custom",[["custom","Custom below"],["everyMin","Every minute"],["hourly","Every hour"],["daily","Daily at midnight"],["weekday9","Weekdays 9 AM"],["weekly","Weekly (Sunday)"],["monthly","Monthly (1st)"]]],["min","Minute","text","0"],["hour","Hour","text","9"],["dom","Day of month","text","*"],["mon","Month","text","*"],["dow","Day of week (0=Sun)","text","1-5"]],"Build cron",function(v){var presets={everyMin:"* * * * *",hourly:"0 * * * *",daily:"0 0 * * *",weekday9:"0 9 * * 1-5",weekly:"0 0 * * 0",monthly:"0 0 1 * *"};
  var expr=v.preset!=="custom"?presets[v.preset]:[v.min,v.hour,v.dom,v.mon,v.dow].join(" ");
@@ -286,14 +286,39 @@ function rgbToHsl(rgb){var r=rgb[0]/255,g=rgb[1]/255,b=rgb[2]/255,mx=Math.max(r,
 function hslToHex(h,s,l){s/=100;l/=100;var c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2,r=0,g=0,b=0;
  if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}
  return "#"+[r,g,b].map(function(v){return Math.round((v+m)*255).toString(16).padStart(2,"0");}).join("").toUpperCase();}
-H("Color Picker",function(p){panel(p,'<div class="controls"><div><label>Pick a color</label><input type="color" id="cpC" value="#0b7a6e" style="height:56px;width:100%"></div><div><label>Or type HEX</label><input type="text" id="cpHex" value="#0B7A6E"></div></div>'+resultHtml("cpRes"));
+H("Color Picker",function(p){panel(p,'<div class="tool-split cp-split"><div class="split-main"><label>Drag inside the color box to pick a color</label><div id="cpBox" role="slider" aria-label="Color palette, drag to pick saturation and brightness" tabindex="0"><div id="cpCursor"></div></div><label>Hue</label><input type="range" id="cpHue" min="0" max="360" value="174" aria-label="Hue"></div><div class="split-side"><div class="controls"><div><label>Pick a color</label><input type="color" id="cpC" value="#0b7a6e" style="height:52px;width:100%"></div><div><label>Or type HEX</label><input type="text" id="cpHex" value="#0B7A6E"></div></div>'+resultHtml("cpRes")+'</div></div>');
+ var H=174,S=0.89,V=0.48;
+ function hsvHex(h,sv,v){var c=v*sv,x=c*(1-Math.abs((h/60)%2-1)),m=v-c,r=0,g=0,b=0;
+  if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}
+  return "#"+[r,g,b].map(function(n){return Math.round((n+m)*255).toString(16).padStart(2,"0");}).join("").toUpperCase();}
+ function setFromHex(hex){var rgb=hexToRgb(hex),r=rgb[0]/255,g=rgb[1]/255,b=rgb[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+  V=mx;S=mx?d/mx:0;
+  if(d){if(mx===r)H=((g-b)/d+(g<b?6:0))*60;else if(mx===g)H=((b-r)/d+2)*60;else H=((r-g)/d+4)*60;}
+  paint();}
+ function paint(){var hex=hsvHex(H,S,V),box=$("cpBox"),cur=$("cpCursor");
+  box.style.background="linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl("+H+",100%,50%))";
+  cur.style.left=(S*100)+"%";cur.style.top=((1-V)*100)+"%";cur.style.background=hex;
+  $("cpHue").value=Math.round(H);$("cpC").value=hex;$("cpHex").value=hex;upd(hex);}
  function upd(hex){var rgb=hexToRgb(hex),hsl=rgbToHsl(rgb),hue=+hsl.match(/\d+/)[0];
- var shades=[20,35,50,65,80].map(function(l){return hslToHex(hue,70,l);});
- showRes("cpRes",'<div class="big mono">'+esc(hex.toUpperCase())+'</div><p>RGB: rgb('+rgb.join(", ")+")<br>HSL: "+hsl+'<br>CSS variable: --color: '+esc(hex.toUpperCase())+';</p><div style="display:flex;gap:8px;margin-top:10px">'+shades.map(function(s){return '<button title="'+s+'" data-shade="'+s+'" style="flex:1;height:44px;border:none;border-radius:10px;background:'+s+';cursor:pointer"></button>';}).join("")+"</div><p>Shades — click one to copy its HEX.</p>");
- $("cpRes").querySelectorAll("[data-shade]").forEach(function(b){b.onclick=function(){copyText(b.dataset.shade,"Copied "+b.dataset.shade);};});}
- $("cpC").addEventListener("input",function(){$("cpHex").value=this.value.toUpperCase();upd(this.value);});
- $("cpHex").addEventListener("input",function(){if(/^#[0-9a-fA-F]{6}$/.test(this.value)){$("cpC").value=this.value;upd(this.value);}});
- upd("#0b7a6e");});
+  var shades=[20,35,50,65,80].map(function(l){return hslToHex(hue,70,l);});
+  showRes("cpRes",'<div class="big mono">'+esc(hex.toUpperCase())+'</div><p>RGB: rgb('+rgb.join(", ")+")<br>HSL: "+hsl+'<br>CSS variable: --color: '+esc(hex.toUpperCase())+';</p><div style="display:flex;gap:8px;margin-top:10px">'+shades.map(function(sh){return '<button title="'+sh+'" data-shade="'+sh+'" style="flex:1;height:40px;border:none;border-radius:10px;background:'+sh+';cursor:pointer"></button>';}).join("")+"</div><p>Shades — click one to copy its HEX.</p>");
+  $("cpRes").querySelectorAll("[data-shade]").forEach(function(b){b.onclick=function(){copyText(b.dataset.shade,"Copied "+b.dataset.shade);};});}
+ function pick(e){var r=$("cpBox").getBoundingClientRect();
+  S=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+  V=1-Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));paint();}
+ var drag=false,box=$("cpBox");
+ box.addEventListener("pointerdown",function(e){drag=true;box.setPointerCapture(e.pointerId);pick(e);});
+ box.addEventListener("pointermove",function(e){if(drag)pick(e);});
+ box.addEventListener("pointerup",function(){drag=false;});
+ box.addEventListener("pointercancel",function(){drag=false;});
+ box.addEventListener("keydown",function(e){var st=e.shiftKey?0.1:0.02;
+  if(e.key==="ArrowLeft")S=Math.max(0,S-st);else if(e.key==="ArrowRight")S=Math.min(1,S+st);
+  else if(e.key==="ArrowUp")V=Math.min(1,V+st);else if(e.key==="ArrowDown")V=Math.max(0,V-st);else return;
+  e.preventDefault();paint();});
+ $("cpHue").addEventListener("input",function(){H=+this.value;paint();});
+ $("cpC").addEventListener("input",function(){setFromHex(this.value);});
+ $("cpHex").addEventListener("input",function(){if(/^#[0-9a-fA-F]{6}$/.test(this.value))setFromHex(this.value);});
+ setFromHex("#0b7a6e");});
 H("Favicon Generator",function(p){panel(p,'<div class="controls"><div><label>Letter / emoji</label><input type="text" id="fvT" value="T" maxlength="2"></div><div><label>Background color</label><input type="color" id="fvC" value="#0b7a6e" style="height:48px;width:100%"></div><div><label>Text color</label><input type="color" id="fvTc" value="#ffffff" style="height:48px;width:100%"></div><div><label>Shape</label><select id="fvShape"><option value="round">Rounded square</option><option value="square">Square</option><option value="circle">Circle</option></select></div></div>'+checksHtml([["fv16","16×16",1],["fv32","32×32",1],["fv64","64×64",1],["fv180","180×180 (Apple)",1],["fv512","512×512",0]])+'<div class="btn-row"><button class="btn" id="fvGo">Generate & Download PNG</button></div><div id="fvOut"></div>');
  $("fvGo").onclick=function(){var sizes=[];[[16,"fv16"],[32,"fv32"],[64,"fv64"],[180,"fv180"],[512,"fv512"]].forEach(function(x){if(chk(x[1]))sizes.push(x[0]);});if(!sizes.length)sizes=[32];
  sizes.forEach(function(size){var cv=document.createElement("canvas");cv.width=cv.height=size;var c=cv.getContext("2d");c.fillStyle=$("fvC").value;c.beginPath();
@@ -419,14 +444,14 @@ H("Scientific Calculator",function(p){panel(p,'<label>Expression (e.g. sqrt(144)
  }catch(e){showRes("scRes","<p>Could not understand that expression. Example: sqrt(144) + 2^10</p>");}};
  $("scGo").click();});
 /* ===== SOCIAL ===== */
-H("QR Code Generator",function(p){panel(p,'<div class="qr-flex"><div style="flex:1;min-width:260px"><label>Link or text</label><input type="text" id="qrT" value="https://friendly-brown-grouse-42.hostingersite.com"><div class="controls"><div><label>Type</label><select id="qrType"><option value="text">Link / Text</option><option value="wifi">Wi-Fi</option><option value="wa">WhatsApp chat</option><option value="tel">Phone call</option><option value="sms">SMS</option><option value="email">Email</option></select></div><div><label>Size (px)</label><select id="qrSize"><option value="180">180</option><option value="220" selected>220</option><option value="300">300</option><option value="420">420 (print)</option></select></div><div><label>QR color</label><input type="color" id="qrDark" value="#000000" style="height:44px;width:100%"></div><div><label>Background color</label><input type="color" id="qrLight" value="#ffffff" style="height:44px;width:100%"></div><div><label>Error correction</label><select id="qrLevel"><option value="L">Low (smallest)</option><option value="M" selected>Medium</option><option value="Q">Quartile</option><option value="H">High (best for print)</option></select></div><div><label>File name</label><input type="text" id="qrName" value="qr-code"></div></div><p class="tool-note" id="qrHint">For Wi-Fi write: NetworkName,Password — for WhatsApp / phone / SMS write the number with country code.</p><div class="btn-row"><button class="btn" id="qrGo">Generate QR</button><button class="btn ghost" id="qrDl">Download PNG</button></div></div><div class="qr-box" id="qrOut">QR will appear here</div></div>');
+H("QR Code Generator",function(p){panel(p,'<div class="qr-flex"><div style="flex:1;min-width:260px"><label>Link or text</label><input type="text" id="qrT" placeholder="Enter your link or text"><div class="controls"><div><label>Type</label><select id="qrType"><option value="text">Link / Text — scan to open or read</option><option value="wifi">Wi-Fi — scan to join the network</option><option value="wa">WhatsApp chat — scan to start chatting</option><option value="tel">Phone call — scan to call the number</option><option value="sms">SMS — scan to send a message</option><option value="email">Email — scan to write an email</option></select></div><div><label>Size (px)</label><select id="qrSize"><option value="180">180</option><option value="220" selected>220</option><option value="300">300</option><option value="420">420 (print)</option></select></div><div><label>QR color</label><input type="color" id="qrDark" value="#000000" style="height:44px;width:100%"></div><div><label>Background color</label><input type="color" id="qrLight" value="#ffffff" style="height:44px;width:100%"></div><div><label>Error correction</label><select id="qrLevel"><option value="L">Low — smallest code, best for screen</option><option value="M" selected>Medium — good for everyday use</option><option value="Q">Quartile — safer if the code gets dirty</option><option value="H">High — best for print and logos</option></select></div><div><label>File name</label><input type="text" id="qrName" value="qr-code"></div></div><p class="tool-note" id="qrHint">For Wi-Fi write: NetworkName,Password — for WhatsApp / phone / SMS write the number with country code.</p><div class="btn-row"><button class="btn" id="qrGo">Generate QR</button><button class="btn ghost" id="qrDl">Download PNG</button></div></div><div class="qr-box" id="qrOut">QR will appear here</div></div>');
  function payload(){var t=$("qrT").value.trim(),type=$("qrType").value;
   if(type==="wifi"){var parts=t.split(",");return "WIFI:T:WPA;S:"+(parts[0]||"").trim()+";P:"+((parts[1]||"").trim())+";;";}
   if(type==="wa")return "https://wa.me/"+t.replace(/\D/g,"");
   if(type==="tel")return "tel:"+t.replace(/[^\d+]/g,"");
   if(type==="sms")return "sms:"+t.replace(/[^\d+]/g,"");
   if(type==="email")return "mailto:"+t;
-  return t||"ToolHub";}
+  return t||"Enter your link or text";}
  $("qrGo").onclick=function(){$("qrOut").innerHTML="";var size=+$("qrSize").value;
   new QRCode($("qrOut"),{text:payload(),width:size,height:size,colorDark:$("qrDark").value,colorLight:$("qrLight").value,correctLevel:QRCode.CorrectLevel[$("qrLevel").value]});};
  $("qrGo").click();
@@ -467,23 +492,23 @@ H("Bio Generator",function(p){txtTool(p,{label:"Name and work (e.g. Ali, video e
  motiv:["🌱 "+x+"\n💪 Building my dreams, one day at a time","✨ "+x+" | Never give up\n🚀 Watch me grow","🙏 "+x+"\n❤️ Grateful. Focused. Hungry.","🏆 "+x+" | Discipline over motivation"]}[tone];
  return bank.join("\n\n---\n\n");}});});
 H("Emoji Picker",function(p){var cats={"Smileys":"😀 😂 🤣 😍 🥰 😎 🤔 😴 😭 😡 🥺 😇 🤩 😜 🙃","Gestures":"👍 👎 👏 🙏 💪 🙌 🤝 ✌️ 🤞 👌 👋 🫶","Hearts":"❤️ 💔 💖 💕 💗 🧡 💛 💚 💙 💜 🖤 🤍","Fun":"🔥 ✨ ⭐ 🎉 🎂 🎁 🏆 👑 💯 🎵 🎬 📷","Animals":"🐶 🐱 🐰 🦁 🐼 🐸 🦋 🐢 🐠 🦜","Food":"🍕 ☕ 🍎 🥭 🍔 🍟 🧁 🍩 🍓 🥤","Travel":"🚗 ✈️ 🚀 🌙 ☀️ 🌧️ 🌈 🏖️ ⛰️ 🌍","Objects":"💰 📱 💻 📚 ✏️ ✅ ❌ ⚠️ 💡 🔑 🔒 📌 📍 🕐 📅"};
- panel(p,'<div class="controls"><div><label>Category</label><select id="emCat"><option value="all">All categories</option>'+Object.keys(cats).map(function(c){return '<option>'+c+"</option>";}).join("")+'</select></div><div><label>Emoji size</label><select id="emSize"><option value="22">Small</option><option value="28" selected>Medium</option><option value="38">Large</option></select></div></div><p class="tool-note">Click an emoji to add and copy it.</p><div id="emGrid" style="display:flex;flex-wrap:wrap;gap:8px"></div><label style="margin-top:16px">Selected emojis</label><input type="text" id="emOut" readonly><div class="btn-row">'+copyBtn("emCopy")+'<button class="btn ghost" id="emClear">Clear</button></div>');
+ panel(p,'<div class="controls"><div><label>Category</label><select id="emCat"><option value="all">All categories</option>'+Object.keys(cats).map(function(c){return '<option>'+c+"</option>";}).join("")+'</select></div><div><label>Emoji size</label><select id="emSize"><option value="22">Small</option><option value="28" selected>Medium</option><option value="38">Large</option></select></div></div><p class="tool-note">Click an emoji to add and copy it.</p><div id="emGrid" class="emoji-grid"></div><label style="margin-top:16px">Selected emojis</label><input type="text" id="emOut" readonly><div class="btn-row">'+copyBtn("emCopy")+'<button class="btn ghost" id="emClear">Clear</button></div>');
  function render(){var cat=$("emCat").value,list=cat==="all"?Object.keys(cats).map(function(c){return cats[c];}).join(" "):cats[cat];
  $("emGrid").innerHTML=list.split(" ").map(function(e){return '<button class="btn ghost" style="font-size:'+$("emSize").value+'px;padding:8px 12px" data-emoji="'+e+'">'+e+"</button>";}).join("");
  $("emGrid").querySelectorAll("[data-emoji]").forEach(function(b){b.onclick=function(){$("emOut").value+=b.dataset.emoji;copyText(b.dataset.emoji,"Emoji copied "+b.dataset.emoji);};});}
  $("emCat").onchange=render;$("emSize").onchange=render;render();
  wireCopy("emCopy",function(){return $("emOut").value;});
  $("emClear").onclick=function(){$("emOut").value="";};});
-H("Link in Bio Maker",function(p){panel(p,'<div class="controls"><div><label>Name</label><input type="text" id="lbName" value="Ali"></div><div><label>Bio line</label><input type="text" id="lbBio" value="Video editor | Faisalabad"></div><div><label>Theme color</label><input type="color" id="lbColor" value="#0d2421" style="height:48px;width:100%"></div><div><label>Button style</label><select id="lbBtn"><option value="14px">Rounded</option><option value="999px">Pill</option><option value="4px">Square</option></select></div></div><label>Links (one per line: Name | URL)</label><textarea id="lbLinks">YouTube | https://youtube.com\nInstagram | https://instagram.com\nWhatsApp | https://wa.me/923001234567</textarea><div class="btn-row"><button class="btn" id="lbGo">Preview & Download HTML</button></div><div id="lbOut"></div>');
+H("Link in Bio Maker",function(p){panel(p,'<div class="tool-split"><div class="split-main"><div class="controls"><div><label>Name</label><input type="text" id="lbName" value="Ali"></div><div><label>Bio line</label><input type="text" id="lbBio" value="Video editor | Faisalabad"></div><div><label>Theme color</label><input type="color" id="lbColor" value="#0d2421" style="height:48px;width:100%"></div><div><label>Button style</label><select id="lbBtn"><option value="14px">Rounded</option><option value="999px">Pill</option><option value="4px">Square</option></select></div></div><label>Links (one per line: Name | URL)</label><textarea id="lbLinks">YouTube | https://youtube.com\nInstagram | https://instagram.com\nWhatsApp | https://wa.me/923001234567</textarea><div class="btn-row"><button class="btn" id="lbGo">Preview & Download HTML</button></div></div><div class="split-side"><label>Preview</label><div id="lbOut"></div></div></div>');
  $("lbGo").onclick=function(){var links=$("lbLinks").value.split("\n").filter(Boolean).map(function(l){var parts=l.split("|");return{name:(parts[0]||"Link").trim(),url:(parts[1]||"#").trim()};});
   var html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc($("lbName").value)+'</title><style>body{font-family:sans-serif;background:'+$("lbColor").value+';color:#fff;text-align:center;padding:40px 20px}a{display:block;max-width:420px;margin:14px auto;padding:16px;background:#fff;color:#12211f;border-radius:'+$("lbBtn").value+';text-decoration:none;font-weight:700}</style></head><body><h1>'+esc($("lbName").value)+"</h1><p>"+esc($("lbBio").value)+"</p>"+links.map(function(l){return '<a href="'+esc(l.url)+'">'+esc(l.name)+"</a>";}).join("")+"</body></html>";
-  $("lbOut").innerHTML='<iframe title="Link in bio preview" style="width:100%;height:420px;border:1.5px solid var(--line);border-radius:12px" srcdoc="'+esc(html)+'"></iframe>';
+  $("lbOut").innerHTML='<iframe title="Link in bio preview" style="width:100%;height:300px;border:1.5px solid var(--line);border-radius:12px" srcdoc="'+esc(html)+'"></iframe>';
   dlBlob(new Blob([html],{type:"text/html"}),"link-in-bio.html");};});
 /* ===== SEO ===== */
 function codeResult(code,copyId,dlName){return '<textarea readonly style="min-height:170px">'+esc(code)+'</textarea><div class="btn-row">'+copyBtn(copyId)+(dlName?'<button class="btn ghost" id="'+copyId+'Dl">Download</button>':"")+"</div>";}
 function wireCode(copyId,dlName){setTimeout(function(){wireCopy(copyId,function(){var t=document.querySelector("#cfRes textarea");return t?t.value:"";});
  var b=$(copyId+"Dl");if(b)b.onclick=function(){dlBlob(new Blob([document.querySelector("#cfRes textarea").value],{type:"text/plain"}),dlName);};},60);}
-H("Meta Tag Generator",function(p){calcTool(p,[["title","Page title","text","ToolHub — Free Online Tools"],["desc","Description","text","150 free online tools that work in your browser."],["url","Page URL","text","https://example.com/"],["img","Image URL","text","https://example.com/og.jpg"],["author","Author (optional)","text",""],["keywords","Keywords (comma, optional)","text","free tools, online tools"],["robots","Robots","select","index, follow",[["index, follow","index, follow"],["noindex, nofollow","noindex, nofollow"],["index, nofollow","index, nofollow"]]]],"Generate meta tags",function(v){
+H("Meta Tag Generator",function(p){calcTool(p,[["title","Page title","text","My Website — Free Online Tools"],["desc","Description","text","150 free online tools that work in your browser."],["url","Page URL","text","https://example.com/"],["img","Image URL","text","https://example.com/og.jpg"],["author","Author (optional)","text",""],["keywords","Keywords (comma, optional)","text","free tools, online tools"],["robots","Robots","select","index, follow",[["index, follow","index, follow"],["noindex, nofollow","noindex, nofollow"],["index, nofollow","index, nofollow"]]]],"Generate meta tags",function(v){
  var lines=["<title>"+esc(v.title)+"</title>",'<meta name="description" content="'+esc(v.desc)+'">'];
  if(v.keywords)lines.push('<meta name="keywords" content="'+esc(v.keywords)+'">');
  if(v.author)lines.push('<meta name="author" content="'+esc(v.author)+'">');
@@ -518,7 +543,7 @@ H("Sitemap Generator",function(p){txtTool(p,{label:"One URL per line",btn:"Gener
  if($("smFreq").value)s+="<changefreq>"+$("smFreq").value+"</changefreq>";
  if($("smPri").value)s+="<priority>"+$("smPri").value+"</priority>";
  return s+"</url>";}).join("\n")+"\n</urlset>\n\n["+urls.length+" URLs]";}});});
-H("Keyword Density Checker",function(p){panel(p,'<label>Paste your text</label><textarea id="kdT">free online tools are great. These free tools work in browser. Online tools save time.</textarea><div class="controls"><div><label>Show top</label><select id="kdTop"><option value="10">10 keywords</option><option value="20">20 keywords</option><option value="30">30 keywords</option></select></div><div><label>Check a keyword (optional)</label><input type="text" id="kdWord" placeholder="e.g. free tools"></div></div>'+checksHtml([["kdStop","Ignore stop words (the, and, is…)",1],["kdPhrases","Also show 2-word phrases",1]])+'<div class="btn-row"><button class="btn" id="kdGo">Check density</button></div>'+resultHtml("kdRes"));
+H("Keyword Density Checker",function(p){panel(p,'<div class="tool-split"><div class="split-main"><label>Paste your text</label><textarea id="kdT">free online tools are great. These free tools work in browser. Online tools save time.</textarea><div class="controls"><div><label>Show top</label><select id="kdTop"><option value="10">10 keywords</option><option value="20">20 keywords</option><option value="30">30 keywords</option></select></div><div><label>Check a keyword (optional)</label><input type="text" id="kdWord" placeholder="e.g. online tools"></div></div>'+checksHtml([["kdStop","Ignore stop words (the, and, is…)",1],["kdPhrases","Also show 2-word phrases",1]])+'<div class="btn-row"><button class="btn" id="kdGo">Check density</button></div></div><div class="split-side"><label>Result</label>'+resultHtml("kdRes")+'</div></div>');
  $("kdGo").onclick=function(){var stop={the:1,and:1,is:1,are:1,in:1,on:1,of:1,to:1,a:1,an:1,for:1,with:1,it:1,this:1,that:1,you:1,your:1,we:1,our:1};
  var words=$("kdT").value.toLowerCase().match(/[a-z0-9]+/g)||[],count={};
  words.forEach(function(w){if(chk("kdStop")&&stop[w])return;count[w]=(count[w]||0)+1;});
@@ -531,7 +556,7 @@ H("Keyword Density Checker",function(p){panel(p,'<label>Paste your text</label><
  if(kw){var hits=($("kdT").value.toLowerCase().match(new RegExp(kw.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g"))||[]).length;
  html+="<p><b>“"+esc(kw)+"”</b> appears "+hits+" time(s) — density "+fmt(hits/Math.max(1,words.length)*100)+"%</p>";}
  showRes("kdRes",html);};$("kdGo").click();});
-H("SERP Preview",function(p){calcTool(p,[["title","Title","text","ToolHub — 150 Free Online Tools"],["url","URL","text","https://example.com/tools"],["desc","Description","text","Edit PDFs, compress images, generate QR codes and more — free, no sign-up."],["device","Device","select","desktop",[["desktop","Desktop"],["mobile","Mobile"]]]],"Preview",function(v){var tMax=v.device==="mobile"?55:60,dMax=v.device==="mobile"?120:160;
+H("SERP Preview",function(p){calcTool(p,[["title","Title","text","My Website — Free Online Tools"],["url","URL","text","https://example.com/tools"],["desc","Description","text","Edit PDFs, compress images, generate QR codes and more — free, no sign-up."],["device","Device","select","desktop",[["desktop","Desktop"],["mobile","Mobile"]]]],"Preview",function(v){var tMax=v.device==="mobile"?55:60,dMax=v.device==="mobile"?120:160;
  return '<div style="background:#fff;color:#202124;border-radius:12px;padding:18px;text-align:left;max-width:'+(v.device==="mobile"?"380px":"600px")+'"><div style="font-size:13px;color:#4d5156">'+esc(v.url)+'</div><div style="font-size:20px;color:#1a0dab;margin:4px 0">'+esc(v.title.slice(0,tMax))+(v.title.length>tMax?"…":"")+'</div><div style="font-size:14px;color:#4d5156">'+esc(v.desc.slice(0,dMax))+(v.desc.length>dMax?"…":"")+"</div></div><p>Title: "+v.title.length+" characters "+(v.title.length>tMax?"(too long, will be cut ❌)":"✅")+" · Description: "+v.desc.length+" characters "+(v.desc.length>dMax?"(too long, will be cut ❌)":"✅")+"</p>";});});
 /* ===== CONVERTERS ===== */
 function unitConv(p,units,label){calcTool(p,[["val","Value","number",100],["from","From","select",Object.keys(units)[0],Object.keys(units).map(function(k){return[k,k];})],["to","To","select",Object.keys(units)[1],Object.keys(units).map(function(k){return[k,k];})],["dec","Decimal places","number",4]],"Convert "+label,function(v){var ans=v.val*units[v.from]/units[v.to],dec=Math.min(10,Math.max(0,v.dec|0));
@@ -740,7 +765,7 @@ H("AI Writer",function(p){txtTool(p,{label:"Topic",btn:"Write draft",sample:"Ben
  if(type==="social")return "✨ "+topic+" ✨\n\nThis is your sign to check it out today! Tag a friend who needs this 👇\n\n#"+topic.toLowerCase().replace(/[^a-z0-9\s]/g,"").split(/\s+/).join(" #")+" #viral #trending";
  if(type==="email")return "Subject: "+topic+"\n\nAssalam o alaikum,\n\nI hope you are doing well. I am writing about "+topic.toLowerCase()+". Please let me know a good time to discuss the details.\n\nThank you for your time.\n\nBest regards";
  return topic+"\n\n"+topic+" is something everyone should know about. In this short article, we look at why it matters and how you can get started today.\n\nThe first thing to understand is that small steps create big results. Start simple, stay consistent, and measure your progress every week.\n\nIn short, "+topic.toLowerCase()+" can change your routine for the better. Try it today and see the difference yourself.";}});});
-function logoTool(p,note){panel(p,'<div class="controls"><div><label>Brand name</label><input type="text" id="lgName" value="ToolHub"></div><div><label>Tagline</label><input type="text" id="lgTag" value="Free Online Tools"></div><div><label>Color</label><input type="color" id="lgC" value="#0b7a6e" style="height:48px;width:100%"></div><div><label>Icon style</label><select id="lgStyle"><option value="letter">First letter</option><option value="initials">Initials</option><option value="star">Star</option><option value="bolt">Bolt</option></select></div><div><label>Background</label><select id="lgBg"><option value="#ffffff">White</option><option value="transparent">Transparent</option><option value="#0d2421">Dark</option></select></div><div><label>Layout</label><select id="lgLayout"><option value="stack">Icon on top</option><option value="side">Icon on side</option></select></div></div><div class="btn-row"><button class="btn" id="lgGo">Generate logo & Download</button></div><div id="lgOut"></div>'+(note?'<p class="tool-note">'+esc(note)+"</p>":""));
+function logoTool(p,note){panel(p,'<div class="tool-split"><div class="split-main"><div class="controls"><div><label>Brand name</label><input type="text" id="lgName" value="Your Brand"></div><div><label>Tagline</label><input type="text" id="lgTag" value="Free Online Tools"></div><div><label>Color</label><input type="color" id="lgC" value="#0b7a6e" style="height:48px;width:100%"></div><div><label>Icon style</label><select id="lgStyle"><option value="letter">First letter</option><option value="initials">Initials</option><option value="star">Star</option><option value="bolt">Bolt</option></select></div><div><label>Background</label><select id="lgBg"><option value="#ffffff">White</option><option value="transparent">Transparent</option><option value="#0d2421">Dark</option></select></div><div><label>Layout</label><select id="lgLayout"><option value="stack">Icon on top</option><option value="side">Icon on side</option></select></div></div><div class="btn-row"><button class="btn" id="lgGo">Generate logo & Download</button></div></div><div class="split-side"><label>Preview</label><div id="lgOut"></div></div></div>'+(note?'<p class="tool-note">'+esc(note)+"</p>":""));
  $("lgGo").onclick=function(){var side=$("lgLayout").value==="side",cv=document.createElement("canvas");
  cv.width=side?1100:900;cv.height=side?420:560;var c=cv.getContext("2d");
  if($("lgBg").value!=="transparent"){c.fillStyle=$("lgBg").value;c.fillRect(0,0,cv.width,cv.height);}
@@ -760,11 +785,11 @@ function logoTool(p,note){panel(p,'<div class="controls"><div><label>Brand name<
  cv.style.maxWidth="100%";$("lgOut").innerHTML="";$("lgOut").appendChild(cv);canvasDownload(cv,"logo.png");};}
 H("Logo Maker",function(p){logoTool(p);});
 H("AI Logo Maker",function(p){logoTool(p,"Template logo. Real AI logo designs will run on the server.");});
-H("Resume Builder",function(p){panel(p,'<div class="controls"><div><label>Full name</label><input type="text" id="rsName" value="Abdul Rehman"></div><div><label>Job title</label><input type="text" id="rsJob" value="Web Developer"></div><div><label>Email</label><input type="text" id="rsEmail" value="you@example.com"></div><div><label>Phone</label><input type="text" id="rsPhone" value="0300 1234567"></div><div><label>City</label><input type="text" id="rsCity" value="Faisalabad"></div><div><label>Accent color</label><input type="color" id="rsColor" value="#0b7a6e" style="height:48px;width:100%"></div></div><label>Skills (comma separated)</label><input type="text" id="rsSkills" value="HTML, CSS, JavaScript, WordPress"><label>Education</label><input type="text" id="rsEdu" value="BS Computer Science, GCUF (2018-2022)"><label>Experience / summary</label><textarea id="rsExp">2 years of experience building websites. Fast, clean and mobile-friendly work.</textarea><div class="btn-row"><button class="btn" id="rsGo">Preview & Print / Save PDF</button></div><div id="rsOut"></div>');
+H("Resume Builder",function(p){panel(p,'<div class="tool-split"><div class="split-main"><div class="controls"><div><label>Full name</label><input type="text" id="rsName" value="Abdul Rehman"></div><div><label>Job title</label><input type="text" id="rsJob" value="Web Developer"></div><div><label>Email</label><input type="text" id="rsEmail" value="you@example.com"></div><div><label>Phone</label><input type="text" id="rsPhone" value="0300 1234567"></div><div><label>City</label><input type="text" id="rsCity" value="Faisalabad"></div><div><label>Accent color</label><input type="color" id="rsColor" value="#0b7a6e" style="height:48px;width:100%"></div></div><div class="controls"><div><label>Skills (comma separated)</label><input type="text" id="rsSkills" value="HTML, CSS, JavaScript, WordPress"></div><div><label>Education</label><input type="text" id="rsEdu" value="BS Computer Science, GCUF (2018-2022)"></div></div><label>Experience / summary</label><textarea id="rsExp">2 years of experience building websites. Fast, clean and mobile-friendly work.</textarea><div class="btn-row"><button class="btn" id="rsGo">Preview & Print / Save PDF</button></div></div><div class="split-side"><label>Preview</label><div id="rsOut"></div></div></div>');
  $("rsGo").onclick=function(){var color=$("rsColor").value;
  var html='<div style="background:#fff;color:#12211f;border-radius:14px;padding:30px;text-align:left;border-top:8px solid '+color+'"><h2 style="margin:0">'+esc($("rsName").value)+'</h2><p style="color:'+color+';font-weight:700;margin:4px 0">'+esc($("rsJob").value)+'</p><p>'+esc($("rsEmail").value)+" · "+esc($("rsPhone").value)+" · "+esc($("rsCity").value)+'</p><h3 style="color:'+color+'">Skills</h3><p>'+esc($("rsSkills").value)+'</p><h3 style="color:'+color+'">Education</h3><p>'+esc($("rsEdu").value)+'</p><h3 style="color:'+color+'">Experience</h3><p>'+esc($("rsExp").value)+"</p></div>";
  $("rsOut").innerHTML=html;var w=window.open("","_blank");if(w){w.document.write("<html><head><title>Resume</title></head><body style='font-family:sans-serif;padding:40px'>"+html+"</body></html>");w.document.close();w.print();}};});
-H("Invoice Generator",function(p){panel(p,'<div class="controls"><div><label>Business name</label><input type="text" id="ivBiz" value="ToolHub Studio"></div><div><label>Customer name</label><input type="text" id="ivCus" value="Ali Khan"></div><div><label>Invoice number</label><input type="text" id="ivNo" value="INV-001"></div><div><label>Date</label><input type="date" id="ivDate" value="'+new Date().toISOString().slice(0,10)+'"></div><div><label>Tax (%)</label><input type="number" id="ivTax" value="0" min="0"></div><div><label>Discount (Rs)</label><input type="number" id="ivDisc" value="0" min="0"></div><div><label>Delivery charges (Rs)</label><input type="number" id="ivShip" value="0" min="0"></div></div><label>Items (one per line: Name | Qty | Price)</label><textarea id="ivItems">Website design | 1 | 25000\nHosting (1 year) | 1 | 6000\nLogo | 2 | 1500</textarea><div class="btn-row"><button class="btn" id="ivGo">Generate invoice & Print</button></div><div id="ivOut"></div>');
+H("Invoice Generator",function(p){panel(p,'<div class="tool-split"><div class="split-main"><div class="controls"><div><label>Business name</label><input type="text" id="ivBiz" value="Your Business"></div><div><label>Customer name</label><input type="text" id="ivCus" value="Ali Khan"></div><div><label>Invoice number</label><input type="text" id="ivNo" value="INV-001"></div><div><label>Date</label><input type="date" id="ivDate" value="'+new Date().toISOString().slice(0,10)+'"></div><div><label>Tax (%)</label><input type="number" id="ivTax" value="0" min="0"></div><div><label>Discount (Rs)</label><input type="number" id="ivDisc" value="0" min="0"></div><div><label>Delivery charges (Rs)</label><input type="number" id="ivShip" value="0" min="0"></div></div><label>Items (one per line: Name | Qty | Price)</label><textarea id="ivItems">Website design | 1 | 25000\nHosting (1 year) | 1 | 6000\nLogo | 2 | 1500</textarea><div class="btn-row"><button class="btn" id="ivGo">Generate invoice & Print</button></div></div><div class="split-side"><label>Preview</label><div id="ivOut"></div></div></div>');
  $("ivGo").onclick=function(){var subtotal=0,rows=$("ivItems").value.split("\n").filter(Boolean).map(function(l){var parts=l.split("|").map(function(x){return x.trim();}),qty=+parts[1]||1,price=+parts[2]||0;subtotal+=qty*price;
  return "<tr><td>"+esc(parts[0])+"</td><td>"+qty+"</td><td>Rs "+fmt(price)+"</td><td>Rs "+fmt(qty*price)+"</td></tr>";}).join("");
  var tax=(subtotal-(+$("ivDisc").value||0))*(+$("ivTax").value||0)/100;
@@ -789,7 +814,7 @@ H("Signature Maker",function(p){panel(p,'<label>Draw your signature</label><canv
  $("sigDl").onclick=function(){if(chk("sigTrans")){canvasDownload(cv,"signature.png");return;}
  var out=document.createElement("canvas");out.width=cv.width;out.height=cv.height;var oc=out.getContext("2d");
  oc.fillStyle="#fff";oc.fillRect(0,0,out.width,out.height);oc.drawImage(cv,0,0);canvasDownload(out,"signature.png");};});
-H("Text to Speech",function(p){panel(p,'<label>Text to speak</label><textarea id="ttsT">Assalam o alaikum! Welcome to ToolHub. This text will be spoken aloud.</textarea><div class="controls"><div><label>Speed</label><input type="range" id="ttsRate" min="0.5" max="1.8" step="0.1" value="1"></div><div><label>Pitch</label><input type="range" id="ttsPitch" min="0.5" max="1.8" step="0.1" value="1"></div><div><label>Volume</label><input type="range" id="ttsVol" min="0" max="1" step="0.1" value="1"></div><div><label>Voice</label><select id="ttsVoice"></select></div></div><div class="btn-row"><button class="btn" id="ttsGo">▶ Speak</button><button class="btn ghost" id="ttsPause">⏸ Pause / Resume</button><button class="btn ghost" id="ttsStop">■ Stop</button></div>');
+H("Text to Speech",function(p){panel(p,'<label>Text to speak</label><textarea id="ttsT">Hello! Type your text here and it will be spoken aloud.</textarea><div class="controls"><div><label>Speed</label><input type="range" id="ttsRate" min="0.5" max="1.8" step="0.1" value="1"></div><div><label>Pitch</label><input type="range" id="ttsPitch" min="0.5" max="1.8" step="0.1" value="1"></div><div><label>Volume</label><input type="range" id="ttsVol" min="0" max="1" step="0.1" value="1"></div><div><label>Voice</label><select id="ttsVoice"></select></div></div><div class="btn-row"><button class="btn" id="ttsGo">▶ Speak</button><button class="btn ghost" id="ttsPause">⏸ Pause / Resume</button><button class="btn ghost" id="ttsStop">■ Stop</button></div>');
  function loadVoices(){var vs=speechSynthesis.getVoices();$("ttsVoice").innerHTML=vs.map(function(v,i){return '<option value="'+i+'">'+esc(v.name+" ("+v.lang+")")+"</option>";}).join("");}
  loadVoices();speechSynthesis.onvoiceschanged=loadVoices;
  $("ttsGo").onclick=function(){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance($("ttsT").value);
@@ -829,7 +854,7 @@ H("Voice Changer",function(p){panel(p,'<label>Choose an audio file (or record on
  $("vcGo").onclick=function(){var f=$("vcFile").files[0];if(!f){showToast("Please choose an audio file first");return;}
  var url=URL.createObjectURL(f);$("vcOut").innerHTML='<audio id="vcAudio" controls src="'+url+'" style="width:100%"></audio>';
  var a=$("vcAudio");a.playbackRate=+$("vcSpeed").value||+$("vcFx").value;if("preservesPitch" in a)a.preservesPitch=false;a.play();};});
-H("Barcode Generator",function(p){panel(p,'<div class="controls"><div><label>Code / number</label><input type="text" id="bcT" value="123456789012"></div><div><label>Format</label><select id="bcF"><option>CODE128</option><option>EAN13</option><option>CODE39</option><option>UPC</option><option>EAN8</option></select></div><div><label>Bar width</label><input type="number" id="bcW" value="2.4" min="1" max="5" step="0.2"></div><div><label>Bar height</label><input type="number" id="bcH" value="90" min="40" max="200"></div><div><label>Bar color</label><input type="color" id="bcColor" value="#000000" style="height:44px;width:100%"></div><div><label>File name</label><input type="text" id="bcName" value="barcode"></div></div>'+checksHtml([["bcText","Show number below barcode",1]])+'<div class="btn-row"><button class="btn" id="bcGo">Generate barcode</button><button class="btn ghost" id="bcDl">Download PNG</button></div><div style="background:#fff;border-radius:12px;padding:18px;text-align:center"><svg id="bcSvg"></svg></div>');
+H("Barcode Generator",function(p){panel(p,'<div class="tool-split"><div class="split-main"><div class="controls"><div><label>Code / number</label><input type="text" id="bcT" value="123456789012"></div><div><label>Format</label><select id="bcF"><option>CODE128</option><option>EAN13</option><option>CODE39</option><option>UPC</option><option>EAN8</option></select></div><div><label>Bar width</label><input type="number" id="bcW" value="2.4" min="1" max="5" step="0.2"></div><div><label>Bar height</label><input type="number" id="bcH" value="90" min="40" max="200"></div><div><label>Bar color</label><input type="color" id="bcColor" value="#000000" style="height:44px;width:100%"></div><div><label>File name</label><input type="text" id="bcName" value="barcode"></div></div>'+checksHtml([["bcText","Show number below barcode",1]])+'<div class="btn-row"><button class="btn" id="bcGo">Generate barcode</button><button class="btn ghost" id="bcDl">Download PNG</button></div></div><div class="split-side"><label>Barcode</label><div style="background:#fff;border-radius:14px;padding:16px;text-align:center"><svg id="bcSvg"></svg></div></div></div>');
  function gen(){try{JsBarcode("#bcSvg",$("bcT").value||"123456789012",{format:$("bcF").value,width:+$("bcW").value||2.4,height:+$("bcH").value||90,displayValue:chk("bcText"),lineColor:$("bcColor").value});}catch(e){showToast("Enter a valid code for this format");}}
  $("bcGo").onclick=gen;gen();
  $("bcDl").onclick=function(){var svg=$("bcSvg"),xml=new XMLSerializer().serializeToString(svg),img=new Image();
@@ -849,8 +874,147 @@ H("Color Palette Generator",function(p){panel(p,'<div class="controls"><div><lab
  $("palOut").innerHTML=current.map(function(c){return '<button style="border:none;border-radius:14px;height:130px;background:'+c+';color:#fff;font-weight:700;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.5)" data-c="'+c+'">'+c+"</button>";}).join("");
  $("palOut").querySelectorAll("button").forEach(function(b){b.onclick=function(){copyText(b.dataset.c,"Copied "+b.dataset.c);};});}
  $("palGo").onclick=gen;gen();wireCopy("palCopy",function(){return current.join(", ");});});
+
+/* mushkil/technical options ke aage asaan English tagline */
+var LABEL_HINTS={
+ "Error correction":"how well it scans if damaged",
+ "Output format":"file type of the download",
+ "Quality % (JPG/WebP)":"higher = clearer, bigger file",
+ "Quality / scale":"higher = clearer, bigger file",
+ "Quality":"higher = clearer, bigger file",
+ "Max width px (0 = original)":"shrink wide images to this size",
+ "Resize to width %":"100 = same size",
+ "Or scale %":"100 = same size",
+ "Scale":"100 = same size",
+ "Opacity %":"100 = fully solid, low = see-through",
+ "Saturation %":"color strength, 100 = normal",
+ "Warmth (sepia) %":"adds a warm vintage tint",
+ "Brightness %":"100 = normal light",
+ "Contrast %":"100 = normal, higher = bolder",
+ "Preset":"ready-made settings in one click",
+ "Palette style":"the mood of the colors",
+ "Regex pattern":"a search pattern for text",
+ "Separator":"what goes between each part",
+ "Indent":"spaces before each line of code",
+ "Mode":"choose what to convert",
+ "Format":"choose the type you need",
+ "Page size":"paper size for printing",
+ "Orientation":"portrait = tall, landscape = wide",
+ "Robots":"tells Google to index or skip",
+ "CIDR prefix":"network size, e.g. 24 = home network",
+ "IP address":"the number address of a device",
+ "Sitemap URL":"page that lists all your pages",
+ "Crawl delay seconds (0 = none)":"wait time for search engines",
+ "Allow paths (comma)":"pages search engines may visit",
+ "Disallow paths (comma)":"pages search engines must skip",
+ "Karat":"gold purity, 24K is pure gold",
+ "Making charges (Rs)":"jeweller fee for making it",
+ "Payment frequency":"how often you pay",
+ "Down payment (Rs)":"paid upfront, rest is the loan",
+ "One-time fees (Rs)":"extra charges paid once",
+ "Extra payment each time (Rs)":"pay more to finish early",
+ "Show payment schedule":"month-by-month payment list",
+ "Term (years)":"how long to repay",
+ "Yearly interest rate (%)":"extra cost per year",
+ "Tax rate (%)":"government tax on the amount",
+ "Exchange fee (%)":"fee charged for converting",
+ "Decimal places":"digits after the decimal point",
+ "Round to decimals":"digits after the decimal point",
+ "Reading speed (words/min)":"average adult reads about 200",
+ "Speaking speed (words/min)":"average speech is about 150",
+ "Character limit (0 = none)":"warns when text gets too long",
+ "Avoid similar (0 O 1 l I)":"skips look-alike characters",
+ "Memorable (word + number)":"easier to remember",
+ "Pitch":"voice high or low",
+ "Hue":"the base color family",
+ "Pick a color":"opens the system color box",
+ "Or type HEX":"color code like #FF0000",
+ "Pen thickness":"how thick the line is",
+ "Signature width (pt)":"how wide it prints",
+ "X position":"left to right placement",
+ "Y position (from bottom)":"height from the bottom",
+ "Viewer height":"height of the preview box",
+ "Preview width":"width of the preview box",
+ "Preview height":"height of the preview box",
+ "Bar width":"thickness of barcode lines",
+ "Bar height":"tallness of the barcode",
+ "Spin time":"how long the wheel spins",
+ "Scope":"where it applies",
+ "Priority":"higher number wins first",
+ "Strength":"how strong the effect is",
+ "Angle unit":"degrees for everyday maths",
+ "Show top":"how many results to list",
+ "Check a keyword (optional)":"count one word or phrase",
+ "Ignore stop words (the, and, is…)":"skips small common words",
+ "Also show 2-word phrases":"pairs like “free tools”",
+ "UPPERCASE hex":"capital letters in the code",
+ "Show number below barcode":"prints the digits under it",
+ "Show all styles":"every fancy style at once",
+ "UPPERCASE text":"ALL CAPITAL LETTERS",
+ "Add modifier (+/-)":"bonus or penalty number",
+ "Sides":"faces on each die",
+ "Sort smallest first":"results in rising order",
+ "All unique":"no repeats in the result",
+ "Lowercase a-z":"small letters",
+ "Numbers 0-9":"digits in the password",
+ "Symbols !@#$":"special characters, stronger",
+ "PIN length":"digits in each PIN",
+ "How many PINs":"number of PINs to make",
+ "Length":"how many characters long",
+ "Tone":"the mood of the writing",
+ "Style":"how it should look or sound",
+ "Platform":"where you will post it",
+ "Category":"pick the group first",
+ "Unit":"measurement type",
+ "Type":"choose the kind you need",
+ "Size (px)":"bigger = sharper, larger file",
+ "File name":"name of the downloaded file",
+ "Output file name":"name of the downloaded file"
+};
+var OPTION_HINTS={
+ "CODE128":"best for general use","EAN13":"shop products, 13 digits",
+ "CODE39":"letters and numbers","UPC":"US shop products","EAN8":"small products, 8 digits",
+ "PNG":"best quality, bigger file","JPG":"smaller file, good for photos",
+ "WebP":"smallest file, modern browsers",
+ "index, follow":"show in Google","noindex, nofollow":"hide from Google",
+ "index, nofollow":"show page, ignore its links",
+ "Harmony":"colors that match well","Pastel":"soft light colors",
+ "Monochrome":"shades of one color","Warm":"reds, oranges, yellows",
+ "Cool":"blues and greens","Dark":"deep rich colors",
+ "A4":"standard paper","Letter":"US paper size","Legal":"long US paper",
+ "Portrait":"tall page","Landscape":"wide page",
+ "Rounded square":"soft corners","Pill":"fully round ends","Square":"sharp corners",
+ "Circle":"round shape","First letter":"one big letter","Initials":"first letters of words",
+ "Transparent":"no background","White":"white background","Dark":"dark background",
+ "Vivid":"bright punchy colors","Black & white":"no color at all",
+ "Vintage":"old-photo look","Cool":"bluish tint",
+ "Custom sliders":"set it yourself below",
+ "Small":"compact size","Medium":"balanced size","Large":"big and clear",
+ "Full width":"stretches across the page",
+ "Mobile (390px)":"phone-sized preview","Tablet (768px)":"tablet-sized preview",
+ "Degrees":"everyday angle measure","Radians":"advanced maths measure",
+ "Monthly":"pay every month","Quarterly":"pay every 3 months",
+ "Every 6 months":"pay twice a year","Yearly":"pay once a year",
+ "Every 2 weeks":"pay fortnightly","Weekly":"pay every week",
+ "WebSite":"a whole website","Organization":"a company or group",
+ "Product":"an item for sale","Article":"a blog post or news",
+ "FAQ Page":"questions and answers","Local Business":"a shop or office",
+ "BreadcrumbList":"page path in Google",
+ "Celsius":"used in Pakistan","Fahrenheit":"used in the USA","Kelvin":"science scale"
+};
+function decorateHints(p){
+ p.querySelectorAll("label").forEach(function(l){
+  if(l.querySelector(".opt-hint"))return;
+  var t=l.textContent.trim();
+  for(var k in LABEL_HINTS){if(t===k||t.indexOf(k)===0){
+   var sm=document.createElement("small");sm.className="opt-hint";
+   sm.textContent=" — "+LABEL_HINTS[k];l.appendChild(sm);break;}}});
+ p.querySelectorAll("option").forEach(function(o){
+  var t=o.textContent.trim();
+  if(OPTION_HINTS[t])o.textContent=t+" — "+OPTION_HINTS[t];});
+}
 /* page init: every tool page opens its own panel */
 function initTool(name){var p=document.getElementById('toolPanel');if(!p)return;
  if(serverSet[name])return; /* server note is already written in the page */
- if(HANDLERS[name]){HANDLERS[name](p);}
+ if(HANDLERS[name]){HANDLERS[name](p);decorateHints(p);}
  else{p.innerHTML='<div class="server-note"><h3>This tool runs on the server</h3><p>It will go live on the server soon.</p></div>';}}

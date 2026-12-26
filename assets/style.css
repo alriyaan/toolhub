@@ -313,3 +313,235 @@ main.wrap:has(>.crumbs) .ad{max-width:none;padding:0}
 @media(max-width:600px){body:has(main.wrap>.crumbs) header .wrap,body:has(main.wrap>.crumbs) footer .wrap{padding-left:16px;padding-right:16px}}
 body:has(main.wrap>.crumbs)>.ad{max-width:1760px;padding-left:32px;padding-right:32px}
 @media(max-width:600px){body:has(main.wrap>.crumbs)>.ad{padding-left:16px;padding-right:16px}}
+
+/* ===== Compact tool pages: working area pehli screen mein (2026-12-26) =====
+   Heading choti, panel upar. Luxury look wahi, sirf oonchai kam ki hai
+   taake input, button aur result scroll kiye baghair nazar aayein. */
+.header-in{padding:8px 0}
+.logo{width:36px;height:36px;border-radius:10px}
+.brand{font-size:20px}
+nav.main a{min-height:34px;padding:6px 9px}
+.head-search input{height:38px}
+.crumbs{margin-top:14px;font-size:13.5px}
+.crumbs a,.crumbs b{padding:4px 12px}
+.cat-hero{margin-top:12px;padding:16px 22px;border-radius:22px;gap:16px}
+.cat-hero .cat-ic{width:54px;height:54px;border-radius:15px}
+.cat-hero .cat-ic svg{width:29px;height:29px}
+.cat-hero h1{font-size:clamp(24px,3vw,32px)}
+.cat-hero h2{font-size:26px}
+.cat-hero p{font-size:14.5px;margin-top:3px}
+.tool-panel{padding:24px 28px 22px;margin:16px 0 34px;border-radius:22px}
+.tool-panel::before{left:28px;right:28px}
+.tool-panel label{margin:11px 0 5px;font-size:14.5px}
+.tool-panel textarea{min-height:96px}
+textarea{min-height:110px}
+textarea,input[type=text],input[type=date],input[type=number],input[type=search],select{
+ padding:11px 14px;font-size:15.5px;min-height:46px;border-radius:12px}
+.tool-panel input[type=file]{padding:14px 16px;border-radius:14px}
+.btn{padding:11px 22px;min-height:46px;font-size:15px;border-radius:12px}
+.btn-row{margin-top:13px}
+.controls{margin-top:4px;gap:14px 18px}
+.controls label{margin-top:8px}
+.checks{gap:8px}
+.checks label{min-height:42px;padding:8px 12px}
+.stat-grid{margin-top:13px;gap:9px}
+.stat{padding:11px 8px}
+.stat b{font-size:21px}
+.result-box{margin-top:14px;padding:16px 18px;border-radius:15px}
+.tool-note{margin-top:10px}
+.server-note{padding:26px 14px}
+.qr-box{min-height:0;padding:14px}
+.qr-flex{grid-template-columns:1fr 252px;gap:24px}
+.qr-box img,.qr-box canvas{width:220px;height:220px}
+/* input/result side by side (text tools, QR, barcode, HTML editor) */
+.tool-split{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.tool-split>.split-main,.tool-split>.split-side{min-width:0}
+.tool-split textarea{min-height:150px}
+.split-side .qr-box{margin-top:2px}
+#sigPad{height:158px;width:100%}
+#sgPad{height:118px;width:100%}
+#hePrev{height:196px!important}
+@media(max-width:900px){
+ .tool-split{grid-template-columns:1fr;gap:6px}
+ .tool-split textarea{min-height:110px}
+ .qr-flex{grid-template-columns:1fr;gap:14px}
+}
+@media(max-width:600px){
+ .cat-hero{padding:15px 17px;gap:12px}
+ .cat-hero .cat-ic{width:48px;height:48px;border-radius:13px}
+ .cat-hero .cat-ic svg{width:26px;height:26px}
+ .cat-hero h1{font-size:23px}
+ .tool-panel{padding:20px 16px 18px;margin-top:14px}
+ .tool-panel::before{left:16px;right:16px}
+ .crumbs{margin-top:12px}
+}
+/* result preview pehli screen mein rahe */
+.result-box textarea{min-height:104px!important;height:104px}
+#lgOut canvas{display:block;margin:0 auto;max-height:250px;width:auto;max-width:100%}
+#rsOut>div,#ivOut>div{padding:18px!important;font-size:14.5px}
+#rsOut h2,#ivOut h2{font-size:21px}
+#rsOut h3,#ivOut h3{margin:10px 0 4px;font-size:16px}
+#rsOut p,#ivOut p{margin:4px 0}
+#rsExp{min-height:70px}
+/* mobile/tablet par bhi working area pehli screen mein */
+@media(max-width:900px){
+ .tool-split textarea{min-height:96px}
+}
+@media(max-width:600px){
+ .crumbs{margin-top:9px;font-size:12.5px}
+ .crumbs a,.crumbs b{padding:3px 10px}
+ .cat-hero{margin-top:9px;padding:12px 15px;gap:11px;border-radius:18px}
+ .cat-hero .cat-ic{width:44px;height:44px;border-radius:12px}
+ .cat-hero .cat-ic svg{width:24px;height:24px}
+ .cat-hero h1{font-size:21px}
+ .cat-hero p{font-size:13px;margin-top:2px}
+ .tool-panel{padding:17px 15px 15px;margin-top:11px;border-radius:19px}
+ .tool-panel label{margin:9px 0 4px;font-size:14px}
+ .tool-panel textarea{min-height:82px}
+ .tool-split textarea{min-height:88px}
+ textarea,input[type=text],input[type=date],input[type=number],input[type=search],select{min-height:44px;padding:10px 12px;font-size:15px}
+ .btn{min-height:44px;padding:10px 18px}
+ .btn-row{margin-top:11px}
+ .controls{gap:10px 12px}
+ .stat-grid{grid-template-columns:repeat(3,1fr)}
+ .stat{padding:9px 6px}.stat b{font-size:18px}
+ #sigPad{height:128px}#sgPad{height:100px}
+ .qr-box img,.qr-box canvas{width:200px;height:200px}
+}
+#enT,#enOut{min-height:66px}
+.emoji-grid{display:flex;flex-wrap:wrap;gap:8px;max-height:308px;overflow-y:auto;padding:4px}
+@media(max-width:600px){.emoji-grid{max-height:330px;gap:6px}.emoji-grid .btn{padding:6px 9px!important;font-size:21px!important;min-height:42px}}
+/* maximum options walay tools: controls zyada column mein, oonchai kam */
+@media(min-width:901px){
+ .controls{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+ .tool-split .controls{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+ .checks{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+}
+#emGrid{max-height:300px}
+.emoji-grid{max-height:196px}
+.tool-panel input[type=color]{height:46px;width:100%}
+@media(max-width:600px){
+ .controls{grid-template-columns:1fr 1fr;gap:8px 10px}
+ .controls label{font-size:12.5px;margin:6px 0 3px}
+ .checks{grid-template-columns:1fr 1fr;gap:7px}
+ .checks label{min-height:38px;padding:6px 9px;font-size:12.5px}
+ textarea,input[type=text],input[type=date],input[type=number],input[type=search],select{min-height:40px;padding:8px 10px;font-size:14px}
+ .tool-panel input[type=color]{height:40px}
+ .tool-panel textarea{min-height:72px}
+ .tool-split textarea{min-height:78px}
+ .tool-panel label{margin:8px 0 3px;font-size:13.5px}
+ .btn{min-height:42px;padding:9px 15px;font-size:14px}
+ .emoji-grid{max-height:210px}
+ .qr-box img,.qr-box canvas{width:168px;height:168px}
+ .qr-box{padding:10px}
+ .tool-note{font-size:13px;margin-top:7px}
+}
+/* mobile best: options 2 column, bare button, saaf text */
+#emGrid{max-height:196px}
+@media(max-width:600px){
+ .tool-panel .controls{grid-template-columns:1fr 1fr!important;gap:8px 10px}
+ .tool-panel .checks,.tool-panel .opt-checks{grid-template-columns:1fr 1fr!important}
+ #emGrid{max-height:210px}
+}
+/* choti oonchai wali screen (laptop) par heading aur panel aur compact */
+@media(max-height:820px) and (min-width:601px){
+ .crumbs{margin-top:10px}
+ .cat-hero{margin-top:9px;padding:12px 20px}
+ .cat-hero .cat-ic{width:48px;height:48px;border-radius:13px}
+ .cat-hero .cat-ic svg{width:26px;height:26px}
+ .cat-hero h1{font-size:27px}
+ .tool-panel{margin-top:12px;padding:20px 26px 18px}
+ #emGrid{max-height:150px}
+}
+@media(min-width:901px) and (max-width:1250px){
+ .tool-split .controls{grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}
+}
+@media(max-width:600px){
+ #kdT{min-height:62px}
+ .opt-checks label,.checks label{font-size:12px}
+}
+#ivItems{min-height:72px}
+@media(max-width:600px){#ivItems{min-height:64px}}
+/* Color Picker: bara khula palette box, gol drag cursor */
+#cpBox{position:relative;height:252px;border-radius:18px;cursor:crosshair;touch-action:none;
+ border:1px solid var(--line);box-shadow:inset 0 2px 10px rgba(0,0,0,.18),0 14px 30px rgba(7,60,54,.14)}
+#cpCursor{position:absolute;width:24px;height:24px;border-radius:50%;border:3px solid #fff;
+ box-shadow:0 2px 8px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.25);
+ transform:translate(-50%,-50%);pointer-events:none}
+#cpHue{width:100%;height:26px;accent-color:var(--teal);cursor:pointer;
+ background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);border-radius:99px}
+@media(max-width:600px){#cpBox{height:208px}#cpCursor{width:28px;height:28px}}
+/* keyword result mobile par panel ke andar scroll ho, page lamba na ho */
+@media(max-width:600px){#kdRes{max-height:190px;overflow-y:auto}}
+@media(max-width:600px){#cpBox{height:168px}.cp-split .result-box{padding:12px 14px}}
+@media(min-width:901px) and (max-width:1250px){#rsExp{min-height:54px}#ivItems{min-height:58px}}
+@media(max-width:600px){#cpBox{height:160px}}
+/* option tagline: label ke saath choti asaan line */
+.opt-hint{font-size:11.5px;font-weight:500;color:var(--muted);letter-spacing:0}
+.controls label{font-size:13.5px;line-height:1.35}
+/* lambay result/table panel ke andar scroll, pehli screen mein rahe */
+.result-box{max-height:330px;overflow-y:auto}
+.tbl-scroll{max-height:190px;overflow-y:auto}
+@media(max-width:600px){
+ .result-box{max-height:250px}
+ .tbl-scroll{max-height:150px}
+ .three-col{grid-template-columns:repeat(3,1fr)!important;gap:8px}
+ .tool-panel input[type=file]{padding:11px 12px}
+ #palOut button{height:96px!important}
+}
+.result-box{max-height:min(330px,calc(100dvh - 500px));min-height:0}
+@media(max-width:600px){
+ .result-box{max-height:190px}
+ #cpBox{height:148px}
+ .controls label{font-size:12.5px}
+ .opt-hint{font-size:11px}
+}
+@media(min-width:701px) and (max-width:900px){
+ .tool-split{grid-template-columns:1fr 1fr;gap:16px}
+ .qr-flex{grid-template-columns:1fr 252px}
+}
+@media(max-width:600px){
+ .result-box{max-height:150px}
+ input[type=range]{height:30px;width:100%}
+ .tool-panel input[type=file]{padding:9px 11px;font-size:13.5px}
+ .controls{gap:6px 10px}
+}
+@media(min-width:701px) and (max-width:900px){
+ .tool-split{grid-template-columns:1fr}
+ .qr-flex{grid-template-columns:1fr}
+ .result-box{max-height:calc(100dvh - 640px)}
+}
+@media(max-width:600px){
+ .header-in{padding:6px 0}.logo{width:32px;height:32px}.brand{font-size:18px}
+ .cat-hero{padding:10px 13px}.cat-hero .cat-ic{width:40px;height:40px}
+ .cat-hero h1{font-size:20px}.cat-hero p{font-size:12.5px}
+ .tool-panel{padding:15px 14px 13px}
+ textarea,input[type=text],input[type=date],input[type=number],input[type=search],select{min-height:38px;padding:7px 10px}
+ .controls label{line-height:1.25;margin:5px 0 2px}
+ .opt-hint{font-size:10.5px}
+ .btn{min-height:44px}
+}
+@media(min-width:701px) and (max-width:900px){.result-box{max-height:230px}}
+@media(max-width:600px){
+ .result-box{max-height:112px}
+ .tool-note{font-size:12px;line-height:1.4}
+ input[type=range]{height:24px}
+}
+@media(min-width:901px) and (max-width:1250px){#rsExp{min-height:48px}}
+@media(max-width:600px){
+ .result-box{max-height:92px}
+ .controls{gap:4px 9px}
+ .tool-panel label{margin:6px 0 2px}
+}
+@media(max-width:600px){
+ .tool-panel input[type=range]{min-height:24px;height:24px;padding:0}
+ .tool-panel select,.tool-panel input[type=text],.tool-panel input[type=number],.tool-panel input[type=date]{min-height:38px;height:38px}
+ .tool-panel input[type=color]{height:38px}
+}
+@media(min-width:901px) and (max-width:1250px){#rsExp{height:48px}}
+@media(max-width:600px){.tool-panel input[type=file]{min-height:38px;padding:7px 11px}.tool-note{margin-top:5px}}
+@media(min-width:901px) and (max-width:1250px){#ivItems{height:52px}}
+@media(max-width:600px){.tool-panel{padding-bottom:11px}.btn-row{margin-top:9px}}
+@media(max-width:600px){.crumbs{margin-top:7px}.cat-hero{margin-top:7px;gap:9px}.tool-panel{margin-top:9px}}
+@media(max-width:600px){#ivOut>div,#rsOut>div{max-height:185px;overflow-y:auto}}
+@media(max-width:600px){#ivItems{height:52px;min-height:52px}#ivOut>div{max-height:160px}}
