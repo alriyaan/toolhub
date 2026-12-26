@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://toolhub.example/sitemap.xml
+Sitemap: https://friendly-brown-grouse-42.hostingersite.com/sitemap.xml

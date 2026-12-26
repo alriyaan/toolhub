@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const SITE_URL = 'https://toolhub.example'; // asal domain lagne par ye badalna hai
+const SITE_URL = 'https://friendly-brown-grouse-42.hostingersite.com'; // asal domain lagne par ye badalna hai
 const SAMPLE = path.join(process.env.HOME, 'workspace/your_files/multi-tool-sample/index.html');
 const OUT = path.join(process.env.HOME, 'workspace/multi-tool-site');
 const html = fs.readFileSync(SAMPLE, 'utf8');
