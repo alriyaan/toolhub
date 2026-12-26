@@ -35,11 +35,11 @@ function copyBtn(id){return '<button class="btn ghost" id="'+id+'">Copy result</
 function wireCopy(btnId,get){var b=$(btnId);if(b)b.onclick=function(){copyText(get(),"Copied");};}
 function checksHtml(items){return '<div class="opt-checks">'+items.map(function(c){return '<label><input type="checkbox" id="'+c[0]+'"'+(c[2]?" checked":"")+"> "+esc(c[1])+"</label>";}).join("")+"</div>";}
 function chk(id){var e=$(id);return !!(e&&e.checked);}
-function txtTool(p,opt){panel(p,'<div class="tool-split"><div class="split-main"><label>'+esc(opt.label||"Your text")+'</label><textarea id="ttIn" placeholder="'+esc(opt.ph||"Type or paste here…")+'">'+esc(opt.sample||"")+'</textarea>'+(opt.extra||"")+'<div class="btn-row"><button class="btn" id="ttGo">'+esc(opt.btn||"Run")+'</button>'+copyBtn("ttCopy")+'<button class="btn ghost" id="ttDl">Download .txt</button><button class="btn ghost" id="ttClear">Clear</button></div></div><div class="split-side"><label>Result</label><textarea id="ttOut" readonly placeholder="Your result will appear here"></textarea>'+(opt.note?'<p class="tool-note">'+esc(opt.note)+"</p>":"")+'</div></div>');
+function txtTool(p,opt){panel(p,'<div class="tool-split"><div class="split-main"><label>'+esc(opt.label||"Your text")+'</label><textarea id="ttIn" placeholder="'+esc(opt.ph||"Type or paste here…")+'">'+esc(opt.sample||"")+'</textarea>'+(opt.extra||"")+'<div class="btn-row"><button class="btn" id="ttGo">'+esc(opt.btn||"Run")+'</button>'+copyBtn("ttCopy")+'<button class="btn ghost" id="ttDl">Download .txt</button><button class="btn ghost" id="ttClear">Clear result</button></div></div><div class="split-side"><label>Result</label><textarea id="ttOut" readonly placeholder="Your result will appear here"></textarea>'+(opt.note?'<p class="tool-note">'+esc(opt.note)+"</p>":"")+'</div></div>');
  $("ttGo").onclick=function(){try{var r=opt.fn($("ttIn").value);if(r&&r.then){r.then(function(v){$("ttOut").value=v;});}else $("ttOut").value=r;}catch(err){showToast(err.message||"Error");}};
  wireCopy("ttCopy",function(){return $("ttOut").value;});
  $("ttDl").onclick=function(){dlBlob(new Blob([$("ttOut").value],{type:"text/plain"}),(opt.file||"toolhub-result")+".txt");};
- $("ttClear").onclick=function(){$("ttIn").value="";$("ttOut").value="";};
+ $("ttClear").onclick=function(){$("ttOut").value="";};
  if(opt.auto)$("ttGo").click();}
 function calcTool(p,fields,btn,fn,note){var h='<div class="tool-split"><div class="split-main"><div class="controls">';fields.forEach(function(f){
  if(f[2]==="check"){h+='<div><label style="display:inline-flex;align-items:center;gap:8px;margin-top:26px;cursor:pointer"><input type="checkbox" id="cf_'+f[0]+'" style="width:auto"'+(f[3]?" checked":"")+"> "+esc(f[1])+"</label></div>";return;}
@@ -492,7 +492,7 @@ H("Bio Generator",function(p){txtTool(p,{label:"Name and work (e.g. Ali, video e
  motiv:["🌱 "+x+"\n💪 Building my dreams, one day at a time","✨ "+x+" | Never give up\n🚀 Watch me grow","🙏 "+x+"\n❤️ Grateful. Focused. Hungry.","🏆 "+x+" | Discipline over motivation"]}[tone];
  return bank.join("\n\n---\n\n");}});});
 H("Emoji Picker",function(p){var cats={"Smileys":"😀 😂 🤣 😍 🥰 😎 🤔 😴 😭 😡 🥺 😇 🤩 😜 🙃","Gestures":"👍 👎 👏 🙏 💪 🙌 🤝 ✌️ 🤞 👌 👋 🫶","Hearts":"❤️ 💔 💖 💕 💗 🧡 💛 💚 💙 💜 🖤 🤍","Fun":"🔥 ✨ ⭐ 🎉 🎂 🎁 🏆 👑 💯 🎵 🎬 📷","Animals":"🐶 🐱 🐰 🦁 🐼 🐸 🦋 🐢 🐠 🦜","Food":"🍕 ☕ 🍎 🥭 🍔 🍟 🧁 🍩 🍓 🥤","Travel":"🚗 ✈️ 🚀 🌙 ☀️ 🌧️ 🌈 🏖️ ⛰️ 🌍","Objects":"💰 📱 💻 📚 ✏️ ✅ ❌ ⚠️ 💡 🔑 🔒 📌 📍 🕐 📅"};
- panel(p,'<div class="controls"><div><label>Category</label><select id="emCat"><option value="all">All categories</option>'+Object.keys(cats).map(function(c){return '<option>'+c+"</option>";}).join("")+'</select></div><div><label>Emoji size</label><select id="emSize"><option value="22">Small</option><option value="28" selected>Medium</option><option value="38">Large</option></select></div></div><p class="tool-note">Click an emoji to add and copy it.</p><div id="emGrid" class="emoji-grid"></div><label style="margin-top:16px">Selected emojis</label><input type="text" id="emOut" readonly><div class="btn-row">'+copyBtn("emCopy")+'<button class="btn ghost" id="emClear">Clear</button></div>');
+ panel(p,'<div class="controls"><div><label>Category</label><select id="emCat"><option value="all">All categories</option>'+Object.keys(cats).map(function(c){return '<option>'+c+"</option>";}).join("")+'</select></div><div><label>Emoji size</label><select id="emSize"><option value="22">Small</option><option value="28" selected>Medium</option><option value="38">Large</option></select></div></div><p class="tool-note">Click an emoji to add and copy it.</p><div id="emGrid" class="emoji-grid"></div><label style="margin-top:16px">Selected emojis</label><input type="text" id="emOut" readonly><div class="btn-row">'+copyBtn("emCopy")+'<button class="btn ghost" id="emClear">Clear result</button></div>');
  function render(){var cat=$("emCat").value,list=cat==="all"?Object.keys(cats).map(function(c){return cats[c];}).join(" "):cats[cat];
  $("emGrid").innerHTML=list.split(" ").map(function(e){return '<button class="btn ghost" style="font-size:'+$("emSize").value+'px;padding:8px 12px" data-emoji="'+e+'">'+e+"</button>";}).join("");
  $("emGrid").querySelectorAll("[data-emoji]").forEach(function(b){b.onclick=function(){$("emOut").value+=b.dataset.emoji;copyText(b.dataset.emoji,"Emoji copied "+b.dataset.emoji);};});}
@@ -1016,5 +1016,133 @@ function decorateHints(p){
 /* page init: every tool page opens its own panel */
 function initTool(name){var p=document.getElementById('toolPanel');if(!p)return;
  if(serverSet[name])return; /* server note is already written in the page */
- if(HANDLERS[name]){HANDLERS[name](p);decorateHints(p);}
+ if(HANDLERS[name]){HANDLERS[name](p);decorateHints(p);setupResultPopup(p,name);setupClearButtons(p);}
  else{p.innerHTML='<div class="server-note"><h3>This tool runs on the server</h3><p>It will go live on the server soon.</p></div>';}}
+
+/* ===== Mobile result popup (2026-12-26) =====
+   Mobile par result panel ke neeche screen se bahar khul jata tha.
+   Ab main button dabane par result screen ke upar popup mein aata hai,
+   Copy button aur Cross button ke saath. Cross dabao, peeche wapas.
+   Live walay tools (rang drag, stopwatch, recording, drawing, preview)
+   is se bahar hain, un ka result wahin live dikhta hai. */
+var POPUP_SKIP={"Color Picker":1,"Color Converter":1,"Scientific Calculator":1,"HTML Editor":1,
+ "Regex Tester":1,"Emoji Picker":1,"Stopwatch":1,"Timer":1,"Typing Speed Test":1,
+ "Screen Recorder":1,"Voice Recorder":1,"Text to Speech":1,"Speech to Text":1,
+ "Voice Changer":1,"Signature Maker":1,"Sign PDF":1,"Cam Scanner":1,"PDF Reader":1,
+ "Link in Bio Maker":1,"Resume Builder":1,"Invoice Generator":1,"Chmod Calculator":1};
+function setupResultPopup(p,name){
+ if(POPUP_SKIP[name])return;
+ var overlay=document.createElement("div");overlay.className="result-popup";
+ overlay.innerHTML='<div class="result-popup-card" role="dialog" aria-label="Result">'
+  +'<div class="result-popup-head"><b>Result</b>'
+  +'<button type="button" class="result-popup-copy">Copy</button>'
+  +'<button type="button" class="result-popup-clear">Clear</button>'
+  +'<button type="button" class="result-popup-close" aria-label="Close">&times;</button></div>'
+  +'<div class="result-popup-body"></div></div>';
+ document.body.appendChild(overlay);
+ var body=overlay.querySelector(".result-popup-body");
+ var copyText="",copyCanvas=null;
+ function close(){overlay.classList.remove("show");}
+ overlay.querySelector(".result-popup-close").onclick=close;
+ overlay.querySelector(".result-popup-clear").onclick=function(){clearToolResult(p);body.innerHTML="";copyText="";copyCanvas=null;close();};
+ overlay.addEventListener("click",function(e){if(e.target===overlay)close();});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+ overlay.querySelector(".result-popup-copy").onclick=function(){
+  var btn=this;
+  function done(){btn.textContent="Copied";setTimeout(function(){btn.textContent="Copy";},1400);}
+  if(copyCanvas&&navigator.clipboard&&window.ClipboardItem){
+   copyCanvas.toBlob(function(b){
+    navigator.clipboard.write([new ClipboardItem({"image/png":b})]).then(done,function(){showToast("Copy failed, download the image instead");});
+   },"image/png");return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(copyText).then(done,function(){showToast("Copy failed");});}
+  else showToast("Copy is not available here");};
+ function findResult(){
+  var tt=$("ttOut");if(tt&&tt.value.trim())return{kind:"text",text:tt.value};
+  var en=$("enOut");if(en&&en.value.trim())return{kind:"text",text:en.value};
+  var boxes=p.querySelectorAll(".result-box.show");
+  for(var i=boxes.length-1;i>=0;i--){if(boxes[i].textContent.trim()||boxes[i].querySelector("canvas,img,svg"))
+   return{kind:"html",el:boxes[i]};}
+  var ids=["ftOut","palOut","ytOut","fvOut","lgOut","qrOut"];
+  for(var j=0;j<ids.length;j++){var el=$(ids[j]);
+   if(el&&(el.textContent.trim()||el.querySelector("canvas,img,svg")))return{kind:"html",el:el};}
+  var qr=p.querySelector(".qr-box img,.qr-box canvas");
+  if(qr)return{kind:"html",el:qr.parentNode};
+  var bc=p.querySelector(".split-side canvas,.split-side svg");
+  if(bc)return{kind:"html",el:bc.parentNode};
+  return null;}
+ function show(r){
+  body.innerHTML="";copyText="";copyCanvas=null;
+  if(r.kind==="text"){
+   var ta=document.createElement("textarea");ta.readOnly=true;ta.value=r.text;
+   body.appendChild(ta);copyText=r.text;
+   ta.style.height="auto";ta.style.height=Math.min(ta.scrollHeight+4,window.innerHeight*0.68)+"px";}
+  else{
+   var clone=r.el.cloneNode(true);
+   clone.classList&&clone.classList.remove("result-box","show");
+   clone.style.maxHeight="none";clone.style.overflow="visible";
+   /* canvas clone khaali aata hai, asal drawing copy karo */
+   var src=r.el.querySelectorAll?r.el.querySelectorAll("canvas"):[];
+   var dst=clone.querySelectorAll?clone.querySelectorAll("canvas"):[];
+   for(var i=0;i<src.length&&i<dst.length;i++){
+    dst[i].width=src[i].width;dst[i].height=src[i].height;
+    try{dst[i].getContext("2d").drawImage(src[i],0,0);}catch(e){}
+    if(!copyCanvas)copyCanvas=src[i];}
+   if(r.el.tagName==="CANVAS")copyCanvas=r.el;
+   body.appendChild(clone);
+   copyText=(r.el.innerText||"").trim();
+   if(copyCanvas&&copyText.length<3)copyText="";}
+  overlay.classList.add("show");}
+ p.addEventListener("click",function(e){
+  if(window.innerWidth>700)return; /* sirf mobile */
+  var btn=e.target.closest?e.target.closest("button.btn"):null;
+  if(!btn||btn.classList.contains("ghost"))return;
+  var label=(btn.textContent||"").trim().toLowerCase();
+  if(/copy|clear|reset|remove|delete|stop|pause|lap/.test(label))return;
+  var tries=0,lastSig=null;
+  function poll(){
+   var r=findResult();
+   var sig=r?(r.kind==="text"?r.text:(r.el.innerText||"")+"|"+(r.el.querySelectorAll?r.el.querySelectorAll("canvas,img").length:0)):null;
+   /* result ruk jaye tab popup khule, aadha result na dikhe */
+   if(r&&sig===lastSig){show(r);return;}
+   lastSig=sig;
+   if(++tries<14)setTimeout(poll,450);
+   else if(r)show(r);
+  }
+  setTimeout(poll,350);
+ },true);
+}
+
+/* ===== Clear Result button jahan Copy Result hai (2026-12-26) ===== */
+function clearToolResult(p){
+ ["ttOut","enOut","sttOut","emOut"].forEach(function(id){var e=$(id);if(e)e.value="";});
+ p.querySelectorAll(".result-box").forEach(function(b){b.classList.remove("show");b.innerHTML="";});
+ ["ftOut","palOut","ytOut","fvOut"].forEach(function(id){var e=$(id);if(e)e.innerHTML="";});
+ var qr=$("qrOut");if(qr)qr.textContent="QR will appear here";
+}
+function setupClearButtons(p){
+ p.querySelectorAll("button").forEach(function(btn){
+  if((btn.textContent||"").trim()!=="Copy result")return;
+  var row=btn.parentNode;
+  var hasClear=[].some.call(row.querySelectorAll("button"),function(b){
+   return /clear/i.test(b.textContent||"");});
+  if(hasClear)return;
+  var clear=document.createElement("button");
+  clear.type="button";clear.className="btn ghost clear-result-btn";
+  clear.textContent="Clear result";
+  clear.onclick=function(){clearToolResult(p);};
+  /* tartib: Generate, Copy / Download, Clear — Clear hamesha aakhir mein */
+  var dl=[].filter.call(row.querySelectorAll("button"),function(b){
+   return /download/i.test(b.textContent||"");})[0];
+  if(dl)row.appendChild(clear);
+  else btn.parentNode.insertBefore(clear,btn.nextSibling);
+ });
+ /* Enter dabane par main button chale, result popup mein khule */
+ p.addEventListener("keydown",function(e){
+  if(e.key!=="Enter")return;
+  var t=e.target;
+  if(!t||t.tagName==="TEXTAREA"||t.tagName==="BUTTON"||t.type==="file")return;
+  var main=p.querySelector("button.btn:not(.ghost)");
+  if(main){e.preventDefault();main.click();}
+ });
+}

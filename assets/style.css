@@ -778,3 +778,171 @@ header .head-search input{padding-left:42px}
  .card h3{font-size:12.8px}
  .card p{font-size:12px}
 }
+
+/* ===== Option boxes ek grid mein align (2026-12-26) =====
+   Lambay label (maslan "Y position (from bottom) — height from the bottom")
+   do line mein toot kar box ko neeche dhakel dete thay, har line ke box
+   oonch neech thay. Ab har column label+box ek group hai jo line ke
+   neeche se align hota hai, is liye har line ke saaray box ek hi jagah
+   se shuru aur ek hi jagah khatam hote hain, label jitna bhi lamba ho. */
+.tool-panel .controls,.tool-panel .two-col,.tool-panel .three-col{align-items:stretch}
+.tool-panel .controls>*,.tool-panel .two-col>*,.tool-panel .three-col>*{
+ display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.tool-panel .controls>*>label:first-child,
+.tool-panel .two-col>*>label:first-child,
+.tool-panel .three-col>*>label:first-child{margin-top:0}
+/* har box ki oonchai ek jaisi, color/range bhi baqi boxon ke barabar */
+.tool-panel .controls input:not([type=checkbox]):not([type=file]):not([type=range]),
+.tool-panel .controls select{height:46px;min-height:46px}
+.tool-panel .controls input[type=color]{height:46px!important;min-height:46px;padding:4px}
+.tool-panel .controls input[type=range]{height:46px;min-height:46px;margin:0}
+/* checkbox options bhi ek grid mein, har line barabar */
+.tool-panel .opt-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px 14px;margin-top:10px}
+.tool-panel .opt-checks label{display:flex;align-items:center;gap:8px;margin:0;min-height:30px;
+ padding:4px 10px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;line-height:1.3}
+.tool-panel .checks{align-items:stretch}
+.tool-panel .stat-grid{align-items:stretch}
+@media(max-width:600px){
+ .tool-panel .controls input:not([type=checkbox]):not([type=file]):not([type=range]),
+ .tool-panel .controls select{height:38px;min-height:38px}
+ .tool-panel .controls input[type=color]{height:38px!important;min-height:38px}
+ .tool-panel .controls input[type=range]{height:38px;min-height:38px}
+ .tool-panel .opt-checks{grid-template-columns:1fr 1fr!important;gap:6px 8px;margin-top:8px}
+ .tool-panel .opt-checks label{min-height:28px;padding:3px 8px}
+}
+@media(max-width:600px) and (max-height:860px){
+ .tool-panel .controls input:not([type=checkbox]):not([type=file]):not([type=range]),
+ .tool-panel .controls select{height:36px;min-height:36px}
+ .tool-panel .controls input[type=color]{height:36px!important;min-height:36px}
+ .tool-panel .controls input[type=range]{height:36px;min-height:36px}
+}
+@media(max-width:600px) and (max-height:680px){
+ .tool-panel .controls input:not([type=checkbox]):not([type=file]):not([type=range]),
+ .tool-panel .controls select{height:32px;min-height:32px}
+ .tool-panel .controls input[type=color]{height:32px!important;min-height:32px}
+ .tool-panel .controls input[type=range]{height:32px;min-height:32px}
+}
+
+/* ===== Mobile result popup (2026-12-26) =====
+   Mobile par result neeche screen se bahar khul jata tha. Ab result
+   screen ke upar popup mein aata hai, Copy aur Cross button ke saath.
+   Sirf mobile par, PC par result waisa hi panel mein rehta hai. */
+.result-popup{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
+ padding:16px;background:rgba(6,25,22,.55);backdrop-filter:blur(3px)}
+.result-popup.show{display:flex}
+.result-popup-card{background:var(--surface);color:var(--ink);border-radius:20px;width:100%;max-width:440px;
+ max-height:84dvh;display:flex;flex-direction:column;overflow:hidden;
+ box-shadow:0 30px 70px rgba(0,0,0,.35);border:1px solid var(--line)}
+.result-popup-head{display:flex;align-items:center;gap:10px;padding:14px 16px 12px;
+ border-bottom:1px solid var(--line);background:linear-gradient(135deg,var(--surface),var(--teal-soft))}
+.result-popup-head b{font-size:17px;flex:1;min-width:0}
+.result-popup-copy{background:linear-gradient(135deg,var(--teal),var(--teal-dark));color:#fff;border:none;
+ border-radius:11px;padding:10px 18px;min-height:44px;font-weight:700;font-size:14.5px}
+.result-popup-close{background:var(--surface);border:1.5px solid var(--line);color:var(--ink);
+ border-radius:11px;width:44px;height:44px;font-size:19px;font-weight:800;line-height:1;flex:0 0 auto}
+.result-popup-body{padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.result-popup-body .big{font-family:"Plus Jakarta Sans",sans-serif;font-size:24px;font-weight:800;color:var(--teal-dark)}
+.result-popup-body p{color:var(--muted);margin:7px 0 0;font-size:14.5px;line-height:1.55}
+.result-popup-body textarea{width:100%;min-height:150px;resize:vertical}
+.result-popup-body img,.result-popup-body canvas{max-width:100%;height:auto;display:block;margin:0 auto}
+.result-popup-body table{width:100%;border-collapse:collapse;font-size:13.5px}
+.result-popup-body th,.result-popup-body td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+.result-popup-body th:first-child,.result-popup-body td:first-child{text-align:left}
+.result-popup-body .tbl-scroll{max-height:none;overflow:visible}
+
+/* checkbox par box na khule: saaf tick, koi frame/focus box nahi */
+.tool-panel .opt-checks label{background:none;border:none;padding:3px 2px;min-height:28px}
+.tool-panel input[type=checkbox]{accent-color:var(--teal);width:19px;height:19px;flex:0 0 auto}
+.tool-panel input[type=checkbox]:focus,.tool-panel input[type=checkbox]:focus-visible{
+ outline:none;box-shadow:none}
+.tool-panel .opt-checks label:focus-within,.tool-panel .checks label:focus-within{
+ outline:none;box-shadow:none}
+/* result box available jagah ke mutabiq bara, result kata na lage */
+.tool-split{align-items:stretch}
+.tool-split>.split-side{display:flex;flex-direction:column;min-width:0}
+.tool-split>.split-side>textarea{flex:1 1 auto;min-height:150px}
+.result-box{max-height:min(430px,48dvh)}
+@media(max-width:600px){
+ .tool-split>.split-side>textarea{min-height:min(210px,27dvh)}
+ .result-box{max-height:min(320px,38dvh)}
+}
+/* popup: result jitna bara, box utna bara, scroll sirf jab screen se bara ho */
+.result-popup-card{max-width:min(440px,94vw);max-height:92dvh}
+.result-popup-body{max-height:calc(92dvh - 72px)}
+.result-popup-body textarea{min-height:90px;max-height:68dvh}
+.result-popup-clear{background:var(--surface);border:1.5px solid var(--line);color:var(--ink);
+ border-radius:11px;padding:10px 16px;min-height:44px;font-weight:700;font-size:14.5px}
+
+/* button tartib final (2026-12-26): pehli line Generate | Copy,
+   doosri line Download | Clear, chaaron barabar size */
+.tool-panel .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+.tool-panel .btn-row>.btn{width:100%;height:100%;display:inline-flex;align-items:center;
+ justify-content:center;text-align:center}
+.tool-panel .btn-row:not(:has(>:nth-child(2))){grid-template-columns:1fr}
+@media(max-width:600px){.tool-panel .btn-row{gap:8px}}
+/* first view mehfooz: mobile result box itna hi jitna screen mein fit ho,
+   pura result popup mein auto-size khulta hai */
+@media(max-width:600px){
+ .tool-split>.split-side>textarea{min-height:min(150px,20dvh)}
+ .result-box{max-height:min(190px,26dvh)}
+}
+@media(max-width:600px) and (max-height:860px){
+ .tool-split>.split-side>textarea{min-height:104px}
+ .result-box{max-height:120px}
+}
+@media(max-width:600px) and (max-height:680px){
+ .tool-split>.split-side>textarea{min-height:84px}
+ .result-box{max-height:88px}
+}
+@media(max-width:600px){.result-box{max-height:min(150px,22dvh)}}
+@media(max-width:600px) and (max-height:680px){
+ .tool-split>.split-side>textarea{min-height:62px}
+ .result-box{max-height:70px}
+ .tool-panel .btn-row{gap:6px}
+}
+/* PC par button ek line mein pehle jaisay, do line wali tartib mobile/tablet par */
+@media(min-width:901px){
+ .tool-panel .btn-row{display:flex;flex-wrap:wrap}
+ .tool-panel .btn-row>.btn{width:auto;height:auto}
+ .result-box{max-height:min(310px,42dvh)}
+}
+@media(max-width:600px){.result-box{max-height:108px}}
+@media(max-width:600px) and (max-height:680px){.result-box{max-height:62px}}
+/* zyada options walay tool mobile par 3 column, first view fit rahe */
+@media(max-width:600px){
+ .tool-panel .controls:has(>:nth-child(7)){grid-template-columns:repeat(3,1fr)!important;gap:6px 8px}
+ .tool-panel .controls:has(>:nth-child(7)) label{font-size:11.5px}
+}
+@media(max-width:600px) and (max-height:680px){
+ .tool-panel textarea,.tool-split textarea{min-height:38px}
+ .tool-split>.split-side>textarea{min-height:52px}
+ .tool-panel .btn{min-height:32px}
+}
+@media(max-width:600px) and (max-height:680px){
+ #palOut button{height:62px!important}
+ .tool-panel .opt-checks label{min-height:24px}
+ .tool-panel .opt-checks{gap:4px 8px;margin-top:6px}
+}
+@media(max-width:600px) and (max-height:680px){
+ .tool-panel textarea,.tool-split textarea{min-height:34px}
+ .tool-split>.split-side>textarea{min-height:44px}
+ .tool-panel label{margin:3px 0 1px}
+ .btn-row{margin-top:6px}
+}
+@media(max-width:600px) and (max-height:680px){
+ .tool-panel .opt-checks{grid-template-columns:repeat(3,1fr)!important}
+ .tool-panel .opt-checks label{font-size:11px;line-height:1.2}
+}
+
+/* screenshot dekh kar fix: button grid pakka, select text kata na ho,
+   checkbox label ka hint overlap na kare, Generate button phoolay nahi */
+.tool-panel .btn-row{display:grid!important}
+.tool-panel .btn-row>.btn{height:auto;min-height:44px}
+.tool-split>.split-side>.btn-row{flex:0 0 auto}
+.tool-panel .controls select{padding-top:0;padding-bottom:0;line-height:1.3}
+.tool-panel .controls label .opt-hint{flex:1 1 55px;min-width:0}
+@media(max-width:600px){
+ .tool-panel .controls:has(>:nth-child(7)){grid-template-columns:1fr 1fr!important}
+ .tool-panel .controls:has(>:nth-child(9)){grid-template-columns:repeat(3,1fr)!important;gap:6px 8px}
+ .tool-panel .controls:has(>:nth-child(9)) label{font-size:11.5px}
+}
