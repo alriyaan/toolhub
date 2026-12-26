@@ -4,7 +4,7 @@ var toastTimer;
 function showToast(m){var t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},2600);}
 function copyText(v,msg){function done(){showToast(msg||'Copied');}
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,function(){fallback();});}else fallback();
- function fallback(){var ta=document.createElement('textarea');ta.value=v;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){showToast('Copy nahi hua');}ta.remove();}}
+ function fallback(){var ta=document.createElement('textarea');ta.value=v;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){showToast('Copy failed');}ta.remove();}}
 function wireSearch(inputId,boxId){var inp=document.getElementById(inputId),box=document.getElementById(boxId);if(!inp||!box)return;
  inp.addEventListener('input',function(){var q=inp.value.trim().toLowerCase();
   if(q.length<2){box.classList.add('hidden');box.innerHTML='';return;}

@@ -1,6 +1,6 @@
-# ToolHub har tool page ke keywords
+# ToolHub keywords for every tool page
 
-Har page: 1 main keyword (pehla) + 9 related/long-tail. Title, headings, article aur FAQs mein natural tareeqe se istemal, stuffing nahi.
+Every page: 1 main keyword (first) + 9 related/long-tail. Used naturally in the title, headings, article and FAQs, no stuffing.
 
 ## Age Calculator (age-calculator.html)
 - Main keyword: age calculator online

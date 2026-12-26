@@ -1,26 +1,26 @@
 /* ToolHub full-site generator.
-   Sample file se data/design utha kar 163 pages banata hai:
+   Builds 163 pages from the sample file's data/design:
    1 home + 12 category + 150 tool pages + sitemap.xml + robots.txt.
-   Domain lagne par sirf SITE_URL badlo aur dobara chalao: node generate.js */
+   When the real domain is attached, change SITE_URL and run again: node generate.js */
 const fs = require('fs');
 const path = require('path');
 
-const SITE_URL = 'https://friendly-brown-grouse-42.hostingersite.com'; // asal domain lagne par ye badalna hai
+const SITE_URL = 'https://friendly-brown-grouse-42.hostingersite.com'; // change this when the real domain is attached
 const SAMPLE = path.join(process.env.HOME, 'workspace/your_files/multi-tool-sample/index.html');
 const OUT = path.join(process.env.HOME, 'workspace/multi-tool-site');
 const html = fs.readFileSync(SAMPLE, 'utf8');
 
-/* ---- sample se hisse nikalo ---- */
+/* ---- extract parts from the sample ---- */
 const style = html.match(/<style>([\s\S]*?)<\/style>/)[1];
 const catsSrc = html.match(/var CATS=(\[[\s\S]*?\]);\nvar ICONS=/)[1];
 const CATS = JSON.parse(catsSrc);
 const iconsSrc = html.slice(html.indexOf('var ICONS='), html.indexOf('var ALL='));
 const { iconSvg, picSvg } = new Function(iconsSrc + '\nreturn {iconSvg:iconSvg, picSvg:picSvg};')();
 
-/* tool engine (script 2): helpers + 127 HANDLERS, sample-view wala hissa hata kar */
+/* tool engine (script 2): helpers + 127 HANDLERS, with the sample-view part removed */
 let engine = html.split('</script><script>')[1].replace(/<\/script><\/body><\/html>[\s\S]*$/, '');
 engine = engine.replace(/var toolView=[\s\S]*?window\.scrollTo\(\{top:0,behavior:"smooth"\}\);\}\n/, '');
-if (engine.includes('toolView') || engine.includes('openToolPanel')) throw new Error('engine saaf nahi hua');
+if (engine.includes('toolView') || engine.includes('openToolPanel')) throw new Error('engine was not cleaned');
 const serverTools = JSON.parse(engine.match(/var SERVER_TOOLS=(\[[\s\S]*?\]);/)[1]);
 const serverSet = new Set(serverTools);
 
@@ -31,7 +31,7 @@ CATS.forEach(c => { c.slug = slug(c.name); c.tools.forEach((t, i) => { t.slug = 
 const ALL = CATS.flatMap(c => c.tools);
 const seen = new Set();
 for (const p of ['index', ...CATS.map(c => c.slug), ...ALL.map(t => t.slug)]) {
-  if (seen.has(p)) throw new Error('slug takra gaya: ' + p);
+  if (seen.has(p)) throw new Error('duplicate slug: ' + p);
   seen.add(p);
 }
 const POP = ['PDF Editor', 'Background Remover', 'QR Code Generator', 'Password Generator', 'Word Counter',
@@ -156,7 +156,7 @@ const cdn = `<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/
 <script>if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";</script>
 `;
 
-/* ---- har tool page ki description, steps aur FAQ ---- */
+/* ---- description, steps and FAQ for every tool page ---- */
 const CAT_USE = {
   'Image Tools': 'It is handy for social media posts, product photos, documents and everyday pictures that need a quick fix before sharing or uploading.',
   'PDF Tools': 'It saves time with office documents, assignments, forms and scanned files, without installing heavy PDF software.',
@@ -262,7 +262,7 @@ ${about.html}
 
 /* ---- assets ---- */
 const extraCss = `
-/* full-site additions: cards ab links hain, breadcrumbs, search results */
+/* full-site additions: cards are links now, breadcrumbs, search results */
 a.card{color:inherit}
 nav.main a{padding:8px 10px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted);min-height:38px;display:inline-flex;align-items:center}
 nav.main a:hover{background:var(--surface2);color:var(--ink)}
@@ -301,7 +301,7 @@ var toastTimer;
 function showToast(m){var t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},2600);}
 function copyText(v,msg){function done(){showToast(msg||'Copied');}
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,function(){fallback();});}else fallback();
- function fallback(){var ta=document.createElement('textarea');ta.value=v;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){showToast('Copy nahi hua');}ta.remove();}}
+ function fallback(){var ta=document.createElement('textarea');ta.value=v;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){showToast('Copy failed');}ta.remove();}}
 function wireSearch(inputId,boxId){var inp=document.getElementById(inputId),box=document.getElementById(boxId);if(!inp||!box)return;
  inp.addEventListener('input',function(){var q=inp.value.trim().toLowerCase();
   if(q.length<2){box.classList.add('hidden');box.innerHTML='';return;}
@@ -314,14 +314,14 @@ wireSearch('searchHead','searchResults');
 wireSearch('searchHero','searchResultsHero');
 `;
 const toolsJs = engine + `
-/* page init: har tool page apna panel kholta hai */
+/* page init: every tool page opens its own panel */
 function initTool(name){var p=document.getElementById('toolPanel');if(!p)return;
- if(serverSet[name])return; /* server note page mein pehle se likha hai */
+ if(serverSet[name])return; /* server note is already written in the page */
  if(HANDLERS[name]){HANDLERS[name](p);}
  else{p.innerHTML='<div class="server-note"><h3>This tool runs on the server</h3><p>It will go live on the server soon.</p></div>';}}
 `;
 
-/* ---- likho ---- */
+/* ---- write files ---- */
 fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'assets/style.css'), style + extraCss);
 fs.writeFileSync(path.join(OUT, 'assets/app.js'), appJs);

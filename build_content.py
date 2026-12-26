@@ -157,8 +157,8 @@ def main():
         words.append(word_count(c))
     print(f"done {len(done)} missing {missing}")
     with open(os.path.join(ROOT, "content", "keywords.md"), "w") as fh:
-        fh.write("# ToolHub har tool page ke keywords\n\n")
-        fh.write("Har page: 1 main keyword (pehla) + 9 related/long-tail. Title, headings, article aur FAQs mein natural tareeqe se istemal, stuffing nahi.\n\n")
+        fh.write("# ToolHub keywords for every tool page\n\n")
+        fh.write("Every page: 1 main keyword (first) + 9 related/long-tail. Used naturally in the title, headings, article and FAQs, no stuffing.\n\n")
         for fname, name, kws in kw_report:
             fh.write(f"## {name} ({fname})\n")
             fh.write(f"- Main keyword: {kws[0]}\n")

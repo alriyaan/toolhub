@@ -123,7 +123,7 @@ footer li button:hover{color:#ffd166}
 .server-note p{color:var(--muted);max-width:520px;margin:0 auto}
 #toolView .cat-hero{margin-top:18px}
 
-/* full-site additions: cards ab links hain, breadcrumbs, search results */
+/* full-site additions: cards are links now, breadcrumbs, search results */
 a.card{color:inherit}
 nav.main a{padding:8px 10px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted);min-height:38px;display:inline-flex;align-items:center}
 nav.main a:hover{background:var(--surface2);color:var(--ink)}
@@ -156,7 +156,7 @@ footer .brand{color:#fff}
 .about-more{margin-top:16px}
 
 
-/* rich SEO article (design same, sirf article bara) */
+/* rich SEO article (same design, larger article) */
 .tool-about.rich{max-width:none;width:100%}
 .tool-about.rich h2{font-size:24px;margin-top:34px}
 .tool-about.rich h3{font-size:18px;margin:20px 0 8px}
@@ -170,10 +170,10 @@ footer .brand{color:#fff}
 
 
 /* ===== Pro luxury internal pages + full-width article (2026-12-26) =====
-   Asal wajah: .wrap 1180px par ruka tha, bari screen (1920) par article
-   sirf 1140px = screen ka 59% lagta tha, dono taraf khali jagah.
-   Internal pages (jin par breadcrumbs hain) ab full page width lete hain.
-   Home page ki tartib waisi hi hai. */
+   Root cause: .wrap stopped at 1180px, so on a large screen (1920) the
+   article was only 1140px = 59% of the screen, empty space on both sides.
+   Internal pages (with breadcrumbs) now use the full page width.
+   The home page layout is unchanged. */
 main.wrap:has(>.crumbs){max-width:1760px;padding-left:32px;padding-right:32px}
 body{background:
  radial-gradient(900px 480px at 85% -120px,color-mix(in srgb,var(--teal) 14%,transparent),transparent 65%),
@@ -182,7 +182,7 @@ body{background:
 header{box-shadow:0 6px 24px rgba(7,60,54,.08)}
 .logo{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 18px rgba(11,122,110,.35)}
 
-/* breadcrumbs: saaf gol pill */
+/* breadcrumbs: clean round pills */
 .crumbs{gap:6px;margin-top:30px}
 .crumbs a{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;box-shadow:0 3px 10px rgba(7,60,54,.06);transition:.18s}
 .crumbs a:hover{border-color:var(--teal);transform:translateY(-1px);box-shadow:0 7px 16px rgba(7,60,54,.12)}
@@ -203,7 +203,7 @@ header{box-shadow:0 6px 24px rgba(7,60,54,.08)}
 .cat-hero p{font-size:16px;color:var(--muted);margin-top:6px}
 .cat-hero>div{position:relative;z-index:1}
 
-/* tool panel: luxury card, gradient kinara, upar rang wali patti, gehri naram shadow */
+/* tool panel: luxury card, gradient edge, colored top strip, deep soft shadow */
 .tool-panel{position:relative;border-radius:26px;padding:38px 40px;margin:26px 0 40px;
  border:1.5px solid transparent;
  background:linear-gradient(var(--surface),var(--surface)) padding-box,
@@ -214,7 +214,7 @@ header{box-shadow:0 6px 24px rgba(7,60,54,.08)}
 .tool-panel label{font-size:15px;letter-spacing:.01em;color:var(--ink)}
 .tool-note{font-size:14.5px}
 
-/* input fields: bare, saaf, focus par chamak */
+/* input fields: large, clean, glow on focus */
 textarea,input[type=text],input[type=date],input[type=number],input[type=search],select{
  border-radius:14px;padding:15px 17px;font-size:16px;min-height:54px;background:var(--surface);
  box-shadow:inset 0 2px 6px rgba(7,60,54,.06);transition:border-color .18s,box-shadow .18s}
@@ -225,7 +225,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--teal);
  padding:22px;background:var(--teal-soft);font-weight:600;transition:.18s}
 .tool-panel input[type=file]:hover{border-color:var(--teal);background:color-mix(in srgb,var(--teal-soft) 60%,var(--surface))}
 
-/* button: gradient, hover par uthna */
+/* button: gradient, lifts on hover */
 .btn{background:linear-gradient(135deg,var(--teal),var(--teal-dark));border-radius:14px;padding:14px 26px;
  min-height:52px;font-size:15.5px;letter-spacing:.01em;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 24px rgba(11,122,110,.32);transition:.18s}
@@ -240,7 +240,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--teal);
 .back-btn{border-radius:13px;box-shadow:0 6px 16px rgba(7,60,54,.08);transition:.18s}
 .back-btn:hover{transform:translateY(-2px);border-color:var(--teal);color:var(--teal-dark)}
 
-/* andar ke chotay card: stat, checks, result */
+/* inner small cards: stat, checks, result */
 .stat,.checks label{border:1px solid var(--line);border-radius:16px;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 18px rgba(7,60,54,.07)}
 .stat b{font-size:25px}
@@ -250,7 +250,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--teal);
 .server-note{padding:44px 16px}
 .server-note h3{font-size:25px}
 
-/* tool cards (category + related + home, tartib wahi) */
+/* tool cards (category + related + home, same order) */
 .card{border-radius:20px;padding:16px;min-height:104px;
  box-shadow:0 10px 24px rgba(7,60,54,.08),inset 0 1px 0 rgba(255,255,255,.6);
  transition:transform .2s,box-shadow .2s,border-color .2s}
@@ -265,7 +265,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--teal);
 .sec-head h2{font-size:29px;letter-spacing:-.015em}
 .ad-box{border-radius:18px;box-shadow:inset 0 2px 8px rgba(7,60,54,.05)}
 
-/* article: poori width ka premium panel */
+/* article: full-width premium panel */
 .tool-about.rich{width:100%;max-width:none;background:var(--surface);border:1px solid var(--line);
  border-radius:26px;padding:40px 44px 30px;margin:10px 0 20px;
  box-shadow:0 26px 52px rgba(7,60,54,.12),0 6px 18px rgba(7,60,54,.07),inset 0 1px 0 rgba(255,255,255,.65)}
@@ -305,7 +305,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--teal);
  .card{min-height:88px;padding:12px}
 }
 
-/* internal pages par header/footer/ad bhi usi full width mein */
+/* on internal pages, header/footer/ad use the same full width */
 body:has(main.wrap>.crumbs) header .wrap,body:has(main.wrap>.crumbs) footer .wrap{max-width:1760px;padding-left:32px;padding-right:32px}
 main.wrap:has(>.crumbs) .ad{max-width:none;padding:0}
 .head-search input{padding-left:42px}
