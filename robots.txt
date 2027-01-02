@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://friendly-brown-grouse-42.hostingersite.com/sitemap.xml
+Sitemap: https://fanitools.store/sitemap.xml

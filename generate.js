@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const SITE_URL = 'https://friendly-brown-grouse-42.hostingersite.com'; // change this when the real domain is attached
+const SITE_URL = 'https://fanitools.store'; // change this when the real domain is attached
 const SAMPLE = path.join(process.env.HOME, 'workspace/your_files/multi-tool-sample/index.html');
 const OUT = path.join(process.env.HOME, 'workspace/multi-tool-site');
 const html = fs.readFileSync(SAMPLE, 'utf8');
